@@ -1,0 +1,206 @@
+:root {
+    --bg-dark: #121212;
+    --card-bg: #1e1e1e;
+    --primary-green: #2ecc71;
+    --text-main: #ffffff;
+    --text-dim: #b3b3b3;
+    --accent-blue: #3498db;
+    --gold: #f1c40f;
+    --silver: #bdc3c7;
+}
+
+/* Global Reset */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+/* Centering for Login/Register Pages */
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Navigation */
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    background: var(--card-bg);
+    border-bottom: 1px solid #333;
+    margin-bottom: 20px;
+}
+
+.brand { font-size: 24px; letter-spacing: 2px; font-weight: 700; margin: 0; }
+.brand span { color: var(--primary-green); }
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+
+/* Card Styling */
+.card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #2a2a2a;
+    height: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.card h3 {
+    margin: 0 0 15px 0;
+    font-size: 14px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Typography & Colors */
+.balance { font-size: 32px; font-weight: 700; color: var(--primary-green); margin: 5px 0; }
+.capital { font-size: 28px; font-weight: 700; color: var(--gold); margin: 5px 0; }
+.sub-text { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+
+/* Metallic Text Effects */
+.txt-silver { 
+    background: linear-gradient(to right, #C0C0C0 0%, #F1F1F1 50%, #C0C0C0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-weight: 800;
+}
+.txt-gold { 
+    background: linear-gradient(to right, #BF953F 0%, #FCF6BA 25%, #B38728 50%, #FBF5B7 75%, #AA771C 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-weight: 800;
+}
+.txt-premium { 
+    background: linear-gradient(to right, #ff3333 0%, #ffffff 50%, #ff3333 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-weight: 800;
+}
+
+/* Inputs */
+.classy-input {
+    width: 100%;
+    padding: 12px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: white;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+.classy-input:disabled {
+    color: var(--primary-green);
+    background: #0a0a0a;
+    text-align: center;
+    font-weight: bold;
+    border-color: #222;
+    cursor: not-allowed;
+}
+
+/* Task Layout */
+.share-options-flex {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.task-flex-btn {
+    flex: 1;
+    padding: 12px 5px;
+    border: none;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    transition: transform 0.2s;
+}
+
+/* Withdrawal Buttons & Logic States */
+.action-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.withdraw-btn-locked {
+    background: #2a2a2a !important;
+    color: #555 !important;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Green Glow for Day 31 Profit */
+.withdraw-profit-unlocked {
+    background: var(--primary-green) !important;
+    color: #000 !important;
+    box-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
+}
+
+/* Gold Glow for Day 90 Capital */
+.withdraw-capital-unlocked {
+    background: var(--gold) !important;
+    color: #000 !important;
+    box-shadow: 0 0 15px rgba(241, 196, 15, 0.3);
+}
+
+/* Support Button Positioning Fix */
+.help-footer-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: 100%;
+}
+
+.support-btn-adjust {
+    text-decoration: none;
+    display: inline-block !important;
+    width: auto !important;
+    padding: 10px 25px !important;
+    background: #25D366;
+    color: white;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Table & Media Styles */
+.price-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+.price-table td { padding: 10px 0; border-bottom: 1px solid #2a2a2a; }
+.price-table tr:last-child td { border: none; }
+
+.ad-image-container { width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px; border: 1px solid #333; position: relative; }
+#adImage { width: 100%; display: block; height: auto; object-fit: cover; }
+
+@media (max-width: 768px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .top-nav { flex-direction: column; text-align: center; gap: 15px; }
+    .help-footer-wrap { flex-direction: column; align-items: flex-start; }
+    .support-btn-adjust { width: 100% !important; text-align: center; }
+}

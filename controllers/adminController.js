@@ -1,0 +1,721 @@
+const User = require('../models/User');
+const Coupon = require('../models/Coupon');
+const Package = require('../models/Package');
+const Withdrawal = require('../models/Withdrawal');
+const SponsoredPost = require('../models/SponsoredPost');
+const Announcement = require('../models/Announcement');
+const UserPackage = require('../models/UserPackage');
+const bcrypt = require('bcryptjs');
+const nodemailer = require('nodemailer');
+
+// ── EMAIL HELPER ──
+// Sends email silently — if email env vars are missing, it just logs and continues
+async function sendEmail({ to, subject, html }) {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        console.log(`[EMAIL SKIPPED — no credentials] To: ${to} | Subject: ${subject}`);
+        return;
+    }
+    try {
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS   // Use a Gmail App Password, not your main password
+            }
+        });
+        await transporter.sendMail({
+            from: `"FluxPay" <${process.env.EMAIL_USER}>`,
+            to,
+            replyTo: process.env.EMAIL_USER,
+            headers: {
+                'X-Priority': '3',
+                'X-Mailer': 'FluxPay Mailer'
+            },
+            subject,
+            html
+        });
+        console.log(`[EMAIL SENT] To: ${to} | Subject: ${subject}`);
+    } catch (err) {
+        // Never crash the app over a failed email
+        console.error('[EMAIL ERROR]', err.message);
+    }
+}
+
+// 1. Get FluxPay Overview Stats
+exports.getStats = async (req, res) => {
+    try {
+        const userCount = await User.countDocuments({ role: 'user' });
+        const vendorCount = await User.countDocuments({ role: 'vendor' });
+        const pendingROI = await Withdrawal.countDocuments({ type: 'ROI', status: 'pending' });
+        const pendingCapital = await Withdrawal.countDocuments({ type: 'Capital', status: 'pending' });
+        const totalCoupons = await Coupon.countDocuments();
+        const usedCoupons = await Coupon.countDocuments({ isUsed: true });
+        const unusedCoupons = await Coupon.countDocuments({ isUsed: false });
+
+        const users = await User.find({});
+        const totalLockedCapital = users.reduce((acc, user) => acc + (user.lockedCapital || 0), 0);
+
+        res.json({ 
+            userCount,
+            vendorCount,
+            pendingROI, 
+            pendingCapital,
+            totalLockedCapital,
+            totalCoupons,
+            usedCoupons,
+            unusedCoupons
+        });
+    } catch (err) {
+        console.error("Get Stats Error:", err);
+        res.status(500).json({ message: "Error fetching FluxPay stats" });
+    }
+};
+
+// 2. Get All Users
+exports.getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find({ role: 'user' })
+            .select('-password')
+            .sort({ createdAt: -1 });
+        res.json(users);
+    } catch (err) {
+        console.error("Get All Users Error:", err);
+        res.status(500).json({ message: "Error fetching users" });
+    }
+};
+
+// 3. Search User by Email or Username
+exports.searchUser = async (req, res) => {
+    try {
+        const { query } = req.query;
+
+        if (!query) {
+            return res.status(400).json({ message: "Search query is required" });
+        }
+
+        const users = await User.find({
+            $or: [
+                { email: { $regex: new RegExp(query.trim(), 'i') } },
+                { username: { $regex: new RegExp(query.trim(), 'i') } }
+            ]
+        }).select('-password');
+
+        res.json(users);
+    } catch (err) {
+        console.error("Search User Error:", err);
+        res.status(500).json({ message: "Error searching users" });
+    }
+};
+
+// 4. Get Single User Full Details
+exports.getUserById = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id)
+            .select('-password')
+            .populate({
+                path: 'activePackages',
+                populate: { path: 'packageId', select: 'name price' }
+            });
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        const withdrawals = await Withdrawal.find({ userId: user._id })
+            .sort({ createdAt: -1 });
+
+        res.json({ user, withdrawals });
+    } catch (err) {
+        console.error("Get User By ID Error:", err);
+        res.status(500).json({ message: "Error fetching user details" });
+    }
+};
+
+// 5. Get All Packages
+exports.getPackages = async (req, res) => {
+    try {
+        const packages = await Package.find().sort({ createdAt: -1 });
+        res.json(packages);
+    } catch (err) {
+        console.error("Get Packages Error:", err);
+        res.status(500).json({ message: "Error fetching packages" });
+    }
+};
+
+// 6. Create Package
+exports.createPackage = async (req, res) => {
+    try {
+        const { name, price, roiPercent, roiDurationDays, capitalLockMonths } = req.body;
+
+        if (!name || !price) {
+            return res.status(400).json({ message: "Package name and price are required" });
+        }
+
+        const newPackage = new Package({
+            name,
+            price,
+            roiPercent: roiPercent || 50,
+            roiDurationDays: roiDurationDays || 31,
+            capitalLockMonths: capitalLockMonths || 4
+        });
+
+        await newPackage.save();
+        res.status(201).json({ message: "Package created successfully", package: newPackage });
+    } catch (err) {
+        console.error("Create Package Error:", err);
+        res.status(500).json({ message: "Error creating package" });
+    }
+};
+
+// 7. Edit Package
+exports.editPackage = async (req, res) => {
+    try {
+        const { name, price, roiPercent, roiDurationDays, capitalLockMonths, status } = req.body;
+
+        const updated = await Package.findByIdAndUpdate(
+            req.params.id,
+            { name, price, roiPercent, roiDurationDays, capitalLockMonths, status },
+            { new: true }
+        );
+
+        if (!updated) {
+            return res.status(404).json({ message: "Package not found" });
+        }
+
+        res.json({ message: "Package updated successfully", package: updated });
+    } catch (err) {
+        console.error("Edit Package Error:", err);
+        res.status(500).json({ message: "Error updating package" });
+    }
+};
+
+// 8. Delete Package
+exports.deletePackage = async (req, res) => {
+    try {
+        const pkg = await Package.findByIdAndDelete(req.params.id);
+        if (!pkg) {
+            return res.status(404).json({ message: "Package not found" });
+        }
+        res.json({ message: "Package deleted successfully" });
+    } catch (err) {
+        console.error("Delete Package Error:", err);
+        res.status(500).json({ message: "Error deleting package" });
+    }
+};
+
+// 9. Get All Coupons
+exports.getCoupons = async (req, res) => {
+    try {
+        const coupons = await Coupon.find()
+            .populate('packageId', 'name price')
+            .populate('vendorId', 'username email')
+            .populate('usedBy', 'username email')
+            .sort({ createdAt: -1 });
+        res.json(coupons);
+    } catch (err) {
+        console.error("Get Coupons Error:", err);
+        res.status(500).json({ message: "Error fetching coupons" });
+    }
+};
+
+// 10. Generate New Coupon
+exports.generateCoupon = async (req, res) => {
+    try {
+        const { code, packageId, vendorId } = req.body;
+
+        if (!code || !packageId || !vendorId) {
+            return res.status(400).json({ message: "Code, packageId and vendorId are required" });
+        }
+
+        const packageExists = await Package.findById(packageId);
+        if (!packageExists) {
+            return res.status(404).json({ message: "Package not found" });
+        }
+
+        const vendor = await User.findById(vendorId);
+        if (!vendor || vendor.role !== 'vendor') {
+            return res.status(404).json({ message: "Vendor not found" });
+        }
+
+        const existing = await Coupon.findOne({ code: code.toUpperCase().trim() });
+        if (existing) {
+            return res.status(400).json({ message: "Coupon code already exists" });
+        }
+
+        const newCoupon = new Coupon({ 
+            code: code.toUpperCase().trim(), 
+            packageId, 
+            vendorId 
+        });
+        await newCoupon.save();
+
+        await User.findByIdAndUpdate(vendorId, {
+            $inc: { 'vendorDetails.assignedCoupons': 1 }
+        });
+        
+        res.status(201).json({ message: "Coupon generated successfully", coupon: newCoupon });
+    } catch (err) {
+        console.error("Generate Coupon Error:", err);
+        res.status(500).json({ message: "Error generating coupon" });
+    }
+};
+
+// 11. Get All Withdrawals (supports filtering by status, type, and username/email)
+exports.getWithdrawals = async (req, res) => {
+    try {
+        const { type, status, username } = req.query;
+        const filter = {};
+        if (type) filter.type = type;
+        if (status) filter.status = status;
+
+        // If searching by username or email, find matching users first
+        if (username && username.trim()) {
+            const matchingUsers = await User.find({
+                $or: [
+                    { username: { $regex: new RegExp(username.trim(), 'i') } },
+                    { email: { $regex: new RegExp(username.trim(), 'i') } }
+                ]
+            }).select('_id');
+
+            if (matchingUsers.length === 0) {
+                return res.json([]);  // No users matched, return empty
+            }
+
+            filter.userId = { $in: matchingUsers.map(u => u._id) };
+        }
+
+        const withdrawals = await Withdrawal.find(filter)
+            .populate('userId', 'username email bankDetails')
+            .populate('packageId', 'name price')
+            .sort({ createdAt: -1 });
+        res.json(withdrawals);
+    } catch (err) {
+        console.error("Get Withdrawals Error:", err);
+        res.status(500).json({ message: "Error fetching withdrawals" });
+    }
+};
+
+// 12. Approve Withdrawal
+exports.approveWithdrawal = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const request = await Withdrawal.findById(id);
+        
+        if (!request) {
+            return res.status(404).json({ message: "Withdrawal request not found" });
+        }
+
+        if (request.status !== 'pending') {
+            return res.status(400).json({ message: "Only pending withdrawals can be approved" });
+        }
+
+        request.status = 'approved';
+        await request.save();
+
+        // Email user: withdrawal approved
+        const approvedUser = await User.findById(request.userId).select('email username');
+        if (approvedUser) {
+            await sendEmail({
+                to: approvedUser.email,
+                subject: '✅ FluxPay: Your Withdrawal Has Been Approved',
+                html: `
+                    <div style="font-family:sans-serif; max-width:500px; margin:auto; padding:24px;">
+                        <h2 style="color:#16c784;">Withdrawal Approved!</h2>
+                        <p>Hi <strong>${approvedUser.username}</strong>,</p>
+                        <p>Your <strong>${request.type}</strong> withdrawal of
+                           <strong>₦${request.amount.toLocaleString()}</strong> has been <strong>approved</strong>.</p>
+                        <p>Payment will be processed to your registered bank account shortly.
+                           You will receive another email once payment is confirmed.</p>
+                        <p style="color:#888; font-size:13px;">Questions? Contact FluxPay support.</p>
+                    </div>
+                `
+            });
+        }
+
+        res.json({ message: "Withdrawal approved successfully" });
+    } catch (err) {
+        console.error("Approve Withdrawal Error:", err);
+        res.status(500).json({ message: "Approval failed" });
+    }
+};
+
+// 13. Mark Withdrawal as Paid
+exports.markWithdrawalPaid = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { paymentReference } = req.body;
+
+        const request = await Withdrawal.findById(id);
+
+        if (!request) {
+            return res.status(404).json({ message: "Withdrawal request not found" });
+        }
+
+        if (request.status !== 'approved') {
+            return res.status(400).json({ message: "Only approved withdrawals can be marked as paid" });
+        }
+
+        request.status = 'paid';
+        request.paymentReference = paymentReference || '';
+        await request.save();
+
+        // ── ROI PAID → reset package for a new 31-day earning cycle ──
+        if (request.type === 'ROI') {
+            // Deduct the paid amount from user's balance (they've received it in real life)
+            await User.findByIdAndUpdate(request.userId, {
+                $inc: { balance: -request.amount }
+            });
+
+            // Reset the package so a new 31-day cycle starts fresh
+            await UserPackage.findByIdAndUpdate(request.packageId, {
+                roiAccrued: 0,
+                roiWithdrawn: false,
+                tasksCompleted: 0,
+                daysCompleted: 1,       // reset day counter back to day 1
+                roiUnlockDate: null,
+                status: 'active'        // reactivate so cron and completeTask work again
+            });
+        }
+
+        // ── CAPITAL PAID → permanently close this package ──
+        if (request.type === 'Capital') {
+            const userPkg = await UserPackage.findById(request.packageId);
+
+            if (userPkg) {
+                // Remove from user's locked capital and pull from activePackages array
+                await User.findByIdAndUpdate(request.userId, {
+                    $inc: { lockedCapital: -userPkg.capitalAmount },
+                    $pull: { activePackages: userPkg._id }
+                });
+
+                // Permanently delete the package — user no longer earns from it
+                await UserPackage.findByIdAndDelete(request.packageId);
+            }
+        }
+
+        // Email user: payment confirmed
+        const paidUser = await User.findById(request.userId).select('email username');
+        if (paidUser) {
+            const isROI = request.type === 'ROI';
+            await sendEmail({
+                to: paidUser.email,
+                subject: '💰 FluxPay: Payment Sent to Your Bank Account',
+                html: `
+                    <div style="font-family:sans-serif; max-width:500px; margin:auto; padding:24px;">
+                        <h2 style="color:#16c784;">Payment Confirmed! 🎉</h2>
+                        <p>Hi <strong>${paidUser.username}</strong>,</p>
+                        <p>Your <strong>${request.type}</strong> payment of
+                           <strong>₦${request.amount.toLocaleString()}</strong> has been sent to your registered bank account.</p>
+                        ${paymentReference ? `<p><strong>Reference:</strong> ${paymentReference}</p>` : ''}
+                        ${isROI ? `<p style="background:#f0fdf4; padding:12px; border-radius:8px; border-left:4px solid #16c784;">
+                            ✅ Your package has been reset and a new 31-day earning cycle has started automatically!
+                        </p>` : `<p style="background:#fff7f0; padding:12px; border-radius:8px; border-left:4px solid #f97316;">
+                            📦 This package has now been closed. You can activate a new package anytime with a coupon code.
+                        </p>`}
+                        <p style="color:#888; font-size:13px;">Thank you for using FluxPay.</p>
+                    </div>
+                `
+            });
+        }
+
+        res.json({ message: "Withdrawal marked as paid" });
+    } catch (err) {
+        console.error("Mark Paid Error:", err);
+        res.status(500).json({ message: "Error marking withdrawal as paid" });
+    }
+};
+
+// 14. Reject Withdrawal
+exports.rejectWithdrawal = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { reason } = req.body;
+
+        const request = await Withdrawal.findById(id);
+
+        if (!request) {
+            return res.status(404).json({ message: "Withdrawal request not found" });
+        }
+
+        if (request.status === 'paid') {
+            return res.status(400).json({ message: "Cannot reject an already paid withdrawal" });
+        }
+
+        request.status = 'rejected';
+        request.adminNote = reason || "Does not meet FluxPay withdrawal criteria";
+        await request.save();
+
+        // ── CRITICAL: Reset withdrawal flags so user can request again ──
+        // Without this, roiWithdrawn/capitalWithdrawn stays true permanently
+        // and the user is permanently blocked from making another request.
+        if (request.packageId) {
+            if (request.type === 'ROI') {
+                await UserPackage.findByIdAndUpdate(request.packageId, {
+                    roiWithdrawn: false
+                });
+            } else if (request.type === 'Capital') {
+                await UserPackage.findByIdAndUpdate(request.packageId, {
+                    capitalWithdrawn: false
+                });
+            }
+        }
+
+        // Email user: withdrawal rejected
+        const rejectedUser = await User.findById(request.userId).select('email username');
+        if (rejectedUser) {
+            await sendEmail({
+                to: rejectedUser.email,
+                subject: '❌ FluxPay: Withdrawal Request Update',
+                html: `
+                    <div style="font-family:sans-serif; max-width:500px; margin:auto; padding:24px;">
+                        <h2 style="color:#ef4444;">Withdrawal Not Processed</h2>
+                        <p>Hi <strong>${rejectedUser.username}</strong>,</p>
+                        <p>Unfortunately your <strong>${request.type}</strong> withdrawal request of
+                           <strong>₦${request.amount.toLocaleString()}</strong> could not be processed at this time.</p>
+                        <p><strong>Reason:</strong> ${request.adminNote}</p>
+                        <p style="background:#fff7f0; padding:12px; border-radius:8px; border-left:4px solid #f97316;">
+                            Your withdrawal button has been re-enabled — you can submit a new request once 
+                            the issue is resolved.
+                        </p>
+                        <p style="color:#888; font-size:13px;">Contact FluxPay support if you have questions.</p>
+                    </div>
+                `
+            });
+        }
+
+        res.json({ message: "Withdrawal rejected" });
+    } catch (err) {
+        console.error("Reject Withdrawal Error:", err);
+        res.status(500).json({ message: "Rejection failed" });
+    }
+};
+
+// 15. Create Sponsored Post
+exports.createSponsoredPost = async (req, res) => {
+    try {
+        const { title, content, mediaUrl, platform, taskDate } = req.body;
+
+        if (!title || !content || !platform || !taskDate) {
+            return res.status(400).json({ message: "Title, content, platform and taskDate are required" });
+        }
+
+        // Parse date as local date (YYYY-MM-DD) and store as UTC start of that day
+        const [year, month, day] = taskDate.split('-').map(Number);
+        const parsedDate = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+
+        const existingPost = await SponsoredPost.findOne({ taskDate: parsedDate });
+        if (existingPost) {
+            return res.status(400).json({ message: "A sponsored post already exists for this date" });
+        }
+
+        const newPost = new SponsoredPost({
+            title,
+            content,
+            mediaUrl: mediaUrl || '',
+            platform,
+            taskDate: parsedDate,
+            status: 'active',
+            createdBy: req.user.id
+        });
+
+        await newPost.save();
+        res.status(201).json({ message: "Sponsored post created successfully", post: newPost });
+    } catch (err) {
+        console.error("Create Sponsored Post Error:", err);
+        res.status(500).json({ message: "Error creating sponsored post" });
+    }
+};
+
+// 16. Get All Sponsored Posts
+exports.getSponsoredPosts = async (req, res) => {
+    try {
+        const posts = await SponsoredPost.find()
+            .populate('createdBy', 'username')
+            .sort({ taskDate: -1 });
+        res.json(posts);
+    } catch (err) {
+        console.error("Get Sponsored Posts Error:", err);
+        res.status(500).json({ message: "Error fetching sponsored posts" });
+    }
+};
+
+// 17. Toggle Sponsored Post Status
+exports.togglePostStatus = async (req, res) => {
+    try {
+        const post = await SponsoredPost.findById(req.params.id);
+
+        if (!post) {
+            return res.status(404).json({ message: "Post not found" });
+        }
+
+        post.status = post.status === 'active' ? 'inactive' : 'active';
+        await post.save();
+
+        res.json({ message: `Post ${post.status}`, post });
+    } catch (err) {
+        console.error("Toggle Post Status Error:", err);
+        res.status(500).json({ message: "Error updating post status" });
+    }
+};
+
+// 18. Delete Sponsored Post
+exports.deletePost = async (req, res) => {
+    try {
+        const post = await SponsoredPost.findByIdAndDelete(req.params.id);
+        if (!post) {
+            return res.status(404).json({ message: "Post not found" });
+        }
+        res.json({ message: "Sponsored post deleted successfully" });
+    } catch (err) {
+        console.error("Delete Post Error:", err);
+        res.status(500).json({ message: "Error deleting sponsored post" });
+    }
+};
+
+// 19. Create Announcement
+exports.createAnnouncement = async (req, res) => {
+    try {
+        const { title, message } = req.body;
+
+        if (!title || !message) {
+            return res.status(400).json({ message: "Title and message are required" });
+        }
+
+        const announcement = new Announcement({
+            title,
+            message,
+            createdBy: req.user.id
+        });
+
+        await announcement.save();
+        res.status(201).json({ message: "Announcement posted successfully", announcement });
+    } catch (err) {
+        console.error("Create Announcement Error:", err);
+        res.status(500).json({ message: "Error creating announcement" });
+    }
+};
+
+// 20. Get All Announcements
+exports.getAnnouncements = async (req, res) => {
+    try {
+        const announcements = await Announcement.find()
+            .populate('createdBy', 'username')
+            .sort({ createdAt: -1 });
+        res.json(announcements);
+    } catch (err) {
+        console.error("Get Announcements Error:", err);
+        res.status(500).json({ message: "Error fetching announcements" });
+    }
+};
+
+// 21. Delete Announcement
+exports.deleteAnnouncement = async (req, res) => {
+    try {
+        const announcement = await Announcement.findByIdAndDelete(req.params.id);
+        if (!announcement) {
+            return res.status(404).json({ message: "Announcement not found" });
+        }
+        res.json({ message: "Announcement deleted successfully" });
+    } catch (err) {
+        console.error("Delete Announcement Error:", err);
+        res.status(500).json({ message: "Error deleting announcement" });
+    }
+};
+
+// 22. Get All Vendors
+exports.getVendors = async (req, res) => {
+    try {
+        const vendors = await User.find({ role: 'vendor' })
+            .select('-password')
+            .sort({ createdAt: -1 });
+        res.json(vendors);
+    } catch (err) {
+        console.error("Get Vendors Error:", err);
+        res.status(500).json({ message: "Error fetching vendors" });
+    }
+};
+
+// 23. Create Vendor
+exports.createVendor = async (req, res) => {
+    try {
+        const { username, email, password, whatsappNumber } = req.body;
+
+        if (!username || !email || !password) {
+            return res.status(400).json({ message: "Username, email and password are required" });
+        }
+
+        const existingUser = await User.findOne({
+            $or: [
+                { email: { $regex: new RegExp("^" + email.toLowerCase().trim() + "$", "i") } },
+                { username: { $regex: new RegExp("^" + username.toLowerCase().trim() + "$", "i") } }
+            ]
+        });
+
+        if (existingUser) {
+            return res.status(400).json({ message: "Username or email already exists" });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        const vendor = new User({
+            username: username.trim(),
+            email: email.toLowerCase().trim(),
+            password: hashedPassword,
+            whatsappNumber: whatsappNumber ? whatsappNumber.trim() : '',
+            role: 'vendor',
+            vendorDetails: {
+                assignedCoupons: 0,
+                redeemedCoupons: 0
+            }
+        });
+
+        await vendor.save();
+        res.status(201).json({ 
+            message: "Vendor created successfully", 
+            vendor: { id: vendor._id, username: vendor.username } 
+        });
+    } catch (err) {
+        console.error("Create Vendor Error:", err);
+        res.status(500).json({ message: "Error creating vendor" });
+    }
+};
+
+// 24. Edit Vendor
+exports.editVendor = async (req, res) => {
+    try {
+        const { username, email, whatsappNumber } = req.body;
+        const vendor = await User.findById(req.params.id);
+
+        if (!vendor || vendor.role !== 'vendor') {
+            return res.status(404).json({ message: "Vendor not found" });
+        }
+
+        if (username) vendor.username = username.trim();
+        if (email) vendor.email = email.toLowerCase().trim();
+        if (whatsappNumber) vendor.whatsappNumber = whatsappNumber.trim();
+
+        await vendor.save();
+        res.json({ message: "Vendor updated successfully" });
+    } catch (err) {
+        console.error("Edit Vendor Error:", err);
+        res.status(500).json({ message: "Error updating vendor" });
+    }
+};
+
+// 25. Delete Vendor
+exports.deleteVendor = async (req, res) => {
+    try {
+        const vendor = await User.findById(req.params.id);
+
+        if (!vendor || vendor.role !== 'vendor') {
+            return res.status(404).json({ message: "Vendor not found" });
+        }
+
+        await User.findByIdAndDelete(req.params.id);
+        res.json({ message: "Vendor removed successfully" });
+    } catch (err) {
+        console.error("Delete Vendor Error:", err);
+        res.status(500).json({ message: "Error removing vendor" });
+    }
+};

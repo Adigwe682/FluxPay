@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | FluxPay</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary-green: #00e896;
+            --green-dim: #00c47a;
+            --bg: #060809;
+            --card-bg: #0d1117;
+            --border: rgba(255,255,255,0.07);
+            --text: #f0f0f0;
+            --muted: #6b7280;
+            --input-bg: #111820;
+        }
+
+        body.auth-page {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            overflow-y: auto;
+        }
+
+        /* Animated background grid */
+        body.auth-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 232, 150, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 232, 150, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            animation: gridShift 20s linear infinite;
+        }
+
+        @keyframes gridShift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+
+        /* Glowing orb */
+        body.auth-page::after {
+            content: '';
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 232, 150, 0.07) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+
+        .auth-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+            padding-bottom: 20px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 
+                0 0 0 1px rgba(0,232,150,0.05),
+                0 40px 80px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        /* Brand */
+        .brand-block {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--text);
+        }
+
+        .brand span {
+            color: var(--primary-green);
+        }
+
+        .brand-tagline {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .divider {
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-green), transparent);
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .classy-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 16px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .classy-input::placeholder { color: #3a4550; }
+
+        .classy-input:focus {
+            border-color: var(--primary-green);
+            background: rgba(0, 232, 150, 0.04);
+            box-shadow: 0 0 0 3px rgba(0, 232, 150, 0.08);
+        }
+
+        .forgot-row {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot-link {
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .forgot-link:hover { color: var(--primary-green); }
+
+        /* Button */
+        .action-btn {
+            width: 100%;
+            background: var(--primary-green);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: #00ffaa;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(0, 232, 150, 0.35);
+        }
+
+        .action-btn:hover::after { opacity: 1; }
+
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading spinner inside button */
+        .btn-loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(0,0,0,0.3);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Footer link */
+        .auth-footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .auth-footer a:hover { color: #00ffaa; }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .custom-toast {
+            background: #0d1117;
+            color: var(--text);
+            padding: 14px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 13px;
+            max-width: 320px;
+            min-width: 260px;
+        }
+
+        .custom-toast.show { transform: translateX(0); }
+        .toast-success { border-left: 3px solid var(--primary-green); }
+        .toast-error { border-left: 3px solid #ff4444; }
+        .toast-info { border-left: 3px solid #3b82f6; }
+
+        .toast-icon { font-size: 16px; flex-shrink: 0; }
+    </style>
+</head>
+<body class="auth-page">
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="auth-wrapper">
+        <div class="card">
+            <!-- Brand -->
+            <div class="brand-block">
+                <div class="brand">FLUX<span>PAY</span></div>
+                <div class="divider"></div>
+                <span class="brand-tagline">Task-Based ROI Platform</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="loginEmail" 
+                        class="classy-input" 
+                        placeholder="you@example.com" 
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input 
+                        type="password" 
+                        id="loginPassword" 
+                        class="classy-input" 
+                        placeholder="••••••••" 
+                        required
+                        autocomplete="current-password"
+                    >
+                    <div class="forgot-row">
+                        <button type="button" onclick="handleForgotPassword()" class="forgot-link">
+                            Forgot Password?
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="loginBtn" class="action-btn">
+                    Login to Account
+                </button>
+            </form>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value">50%</div>
+                    <div class="stat-label">ROI</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">31</div>
+                    <div class="stat-label">Task Days</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4mo</div>
+                    <div class="stat-label">Capital Lock</div>
+                </div>
+            </div>
+        </div>
+
+        <p class="auth-footer">
+            Don't have an account? <a href="/register">Create Account</a>
+        </p>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const icons = { success: '✓', error: '✕', info: 'ℹ' };
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type] || icons.info}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.innerHTML = `<span class="btn-loading"><span class="spinner"></span> Authenticating...</span>`;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    showToast("Login successful! Entering FluxPay...", "success");
+                    setTimeout(() => {
+                        window.location.href = data.user.role === 'admin' ? '/admin' : '/dashboard';
+                    }, 1500);
+                } else {
+                    showToast(data.message || "Invalid email or password.", "error");
+                    btn.innerHTML = 'Login to Account';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast("Connection error. Please check your internet.", "error");
+                btn.innerHTML = 'Login to Account';
+                btn.disabled = false;
+            }
+        });
+
+        // Forgot password
+        async function handleForgotPassword() {
+            const email = prompt("Enter your registered email address:");
+            if (!email) return;
+
+            showToast("Processing request...", "info");
+
+            try {
+                const res = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                showToast(
+                    res.ok 
+                        ? "If this email exists, a temporary password has been sent." 
+                        : "Something went wrong. Please try again.",
+                    res.ok ? "success" : "error"
+                );
+            } catch (err) {
+                showToast("Server error. Try again later.", "error");
+            }
+        }
+    </script>
+</body>
+</html>

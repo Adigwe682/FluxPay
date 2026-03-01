@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | FluxPay</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary-green: #00e896;
+            --bg: #060809;
+            --card-bg: #0d1117;
+            --border: rgba(255,255,255,0.07);
+            --text: #f0f0f0;
+            --muted: #6b7280;
+            --input-bg: #111820;
+        }
+
+        body.auth-page {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            overflow-y: auto;
+        }
+
+        /* Animated background grid */
+        body.auth-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 232, 150, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 232, 150, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            animation: gridShift 20s linear infinite;
+        }
+
+        @keyframes gridShift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+
+        /* Glowing orb */
+        body.auth-page::after {
+            content: '';
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 232, 150, 0.07) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+
+        .auth-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 
+                0 0 0 1px rgba(0,232,150,0.05),
+                0 40px 80px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        /* Brand */
+        .brand-block {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--text);
+        }
+
+        .brand span { color: var(--primary-green); }
+
+        .brand-tagline {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .divider {
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-green), transparent);
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Steps indicator */
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+        }
+
+        .step-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+        }
+
+        .step.active .step-dot {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+            color: #000;
+        }
+
+        .step.active { color: var(--text); }
+
+        .step-line {
+            width: 20px;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .classy-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 16px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .classy-input::placeholder { color: #3a4550; }
+
+        .classy-input:focus {
+            border-color: var(--primary-green);
+            background: rgba(0, 232, 150, 0.04);
+            box-shadow: 0 0 0 3px rgba(0, 232, 150, 0.08);
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* Password strength */
+        .password-strength {
+            margin-top: 8px;
+            display: none;
+        }
+
+        .strength-bar {
+            height: 3px;
+            border-radius: 2px;
+            background: var(--border);
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            width: 0%;
+        }
+
+        .strength-text {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* Button */
+        .action-btn {
+            width: 100%;
+            background: var(--primary-green);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: #00ffaa;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(0, 232, 150, 0.35);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(0,0,0,0.3);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Terms */
+        .terms-text {
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 14px;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .auth-footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .auth-footer a:hover { color: #00ffaa; }
+
+        /* Perks */
+        .perks {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(0, 232, 150, 0.03);
+            border: 1px solid rgba(0, 232, 150, 0.08);
+            border-radius: 12px;
+        }
+
+        .perk-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .perk-icon {
+            color: var(--primary-green);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .custom-toast {
+            background: #0d1117;
+            color: var(--text);
+            padding: 14px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 13px;
+            max-width: 320px;
+            min-width: 260px;
+        }
+
+        .custom-toast.show { transform: translateX(0); }
+        .toast-success { border-left: 3px solid var(--primary-green); }
+        .toast-error { border-left: 3px solid #ff4444; }
+        .toast-info { border-left: 3px solid #3b82f6; }
+        .toast-icon { font-size: 16px; flex-shrink: 0; }
+    </style>
+</head>
+<body class="auth-page">
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="auth-wrapper">
+        <div class="card">
+            <!-- Brand -->
+            <div class="brand-block">
+                <div class="brand">FLUX<span>PAY</span></div>
+                <div class="divider"></div>
+                <span class="brand-tagline">Create Your Earner Account</span>
+            </div>
+
+            <!-- Perks -->
+            <div class="perks">
+                <div class="perk-item">
+                    <span class="perk-icon">✓</span>
+                    <span>Earn 50% ROI by completing daily tasks</span>
+                </div>
+                <div class="perk-item">
+                    <span class="perk-icon">✓</span>
+                    <span>ROI unlocks after 31 active task days</span>
+                </div>
+                <div class="perk-item">
+                    <span class="perk-icon">✓</span>
+                    <span>Capital returned after 4 months</span>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        class="classy-input" 
+                        placeholder="Choose a username" 
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        class="classy-input" 
+                        placeholder="you@example.com" 
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="whatsappNumber">WhatsApp Number</label>
+                    <input 
+                        type="tel" 
+                        id="whatsappNumber" 
+                        class="classy-input" 
+                        placeholder="+234 800 000 0000"
+                        autocomplete="tel"
+                    >
+                    <p class="input-hint">Optional — for important account notifications</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="classy-input" 
+                        placeholder="Min. 6 characters" 
+                        required
+                        autocomplete="new-password"
+                        oninput="checkPasswordStrength(this.value)"
+                    >
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span class="strength-text" id="strengthText"></span>
+                    </div>
+                </div>
+
+                <button type="submit" id="registerBtn" class="action-btn">
+                    Create Account
+                </button>
+
+                <p class="terms-text">
+                    By registering you agree to FluxPay's terms of service and disciplined task policy.
+                </p>
+            </form>
+        </div>
+
+        <p class="auth-footer">
+            Already have an account? <a href="/login">Login</a>
+        </p>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const icons = { success: '✓', error: '✕', info: 'ℹ' };
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type] || icons.info}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        // Password strength checker
+        function checkPasswordStrength(value) {
+            const strengthEl = document.getElementById('passwordStrength');
+            const fillEl = document.getElementById('strengthFill');
+            const textEl = document.getElementById('strengthText');
+
+            if (!value) {
+                strengthEl.style.display = 'none';
+                return;
+            }
+
+            strengthEl.style.display = 'block';
+
+            let score = 0;
+            if (value.length >= 6) score++;
+            if (value.length >= 10) score++;
+            if (/[A-Z]/.test(value)) score++;
+            if (/[0-9]/.test(value)) score++;
+            if (/[^A-Za-z0-9]/.test(value)) score++;
+
+            const levels = [
+                { width: '20%', color: '#ff4444', text: 'Very Weak' },
+                { width: '40%', color: '#ff8800', text: 'Weak' },
+                { width: '60%', color: '#ffcc00', text: 'Fair' },
+                { width: '80%', color: '#00c47a', text: 'Strong' },
+                { width: '100%', color: '#00e896', text: 'Very Strong' },
+            ];
+
+            const level = levels[Math.min(score - 1, 4)] || levels[0];
+            fillEl.style.width = level.width;
+            fillEl.style.background = level.color;
+            textEl.textContent = level.text;
+            textEl.style.color = level.color;
+        }
+
+        // Register form submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const whatsappNumber = document.getElementById('whatsappNumber').value.trim();
+            const btn = document.getElementById('registerBtn');
+
+            if (password.length < 6) {
+                showToast("Password must be at least 6 characters.", "error");
+                return;
+            }
+
+            btn.innerHTML = `<span class="btn-loading"><span class="spinner"></span> Creating Account...</span>`;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, whatsappNumber })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast("Account created! Redirecting to login...", "success");
+                    setTimeout(() => window.location.href = "/login", 2000);
+                } else {
+                    showToast(data.message || "Registration failed. Try again.", "error");
+                    btn.innerHTML = 'Create Account';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast("Connection error. Please try again.", "error");
+                btn.innerHTML = 'Create Account';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

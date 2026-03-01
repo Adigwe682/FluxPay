@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | FluxPay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary-green: #00e896;
+            --bg: #060809;
+            --card-bg: #0d1117;
+            --border: rgba(255,255,255,0.07);
+            --text: #f0f0f0;
+            --muted: #6b7280;
+            --gold: #f5c518;
+            --red: #ff4444;
+            --blue: #3b82f6;
+            --input-bg: #111820;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: rgba(6,8,9,0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(15px);
+        }
+
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .nav-brand span { color: var(--primary-green); }
+
+        .nav-badge {
+            background: rgba(0,232,150,0.1);
+            color: var(--primary-green);
+            border: 1px solid rgba(0,232,150,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .logout-btn {
+            background: rgba(255,68,68,0.1);
+            color: var(--red);
+            border: 1px solid rgba(255,68,68,0.2);
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover { background: rgba(255,68,68,0.2); }
+
+        /* ── SIDEBAR + LAYOUT ── */
+        .admin-layout {
+            display: flex;
+            min-height: calc(100vh - 53px);
+        }
+
+        .sidebar {
+            width: 220px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            flex-shrink: 0;
+            position: sticky;
+            top: 53px;
+            height: calc(100vh - 53px);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            padding: 0 12px;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 10px 12px 6px;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .sidebar-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .sidebar-btn:hover, .sidebar-btn.active {
+            background: rgba(0,232,150,0.08);
+            color: var(--primary-green);
+        }
+
+        .sidebar-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+        /* ── MAIN CONTENT ── */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        /* ── SECTIONS ── */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            transition: border-color 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .card:hover { border-color: rgba(0,232,150,0.12); }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        /* ── STATS GRID ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'Syne', sans-serif;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(18px, 3.5vw, 32px);
+            font-weight: 800;
+            line-height: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            word-break: break-all;
+        }
+
+        .stat-green { color: var(--primary-green); }
+        .stat-gold { color: var(--gold); }
+        .stat-red { color: var(--red); }
+        .stat-blue { color: var(--blue); }
+
+        /* ── GRID LAYOUTS ── */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+        @media (max-width: 900px) {
+            .two-col, .three-col { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+        }
+
+        /* ── INPUTS ── */
+        .form-group { margin-bottom: 14px; }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        .classy-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .classy-input::placeholder { color: #3a4550; }
+
+        .classy-input:focus {
+            border-color: var(--primary-green);
+            background: rgba(0,232,150,0.04);
+            box-shadow: 0 0 0 3px rgba(0,232,150,0.08);
+        }
+
+        textarea.classy-input { resize: vertical; min-height: 90px; }
+
+        select.classy-input { cursor: pointer; }
+
+        /* ── BUTTONS ── */
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-family: 'Syne', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-green { background: var(--primary-green); color: #000; }
+        .btn-green:hover { background: #00ffaa; box-shadow: 0 4px 15px rgba(0,232,150,0.3); transform: translateY(-1px); }
+
+        .btn-red { background: rgba(255,68,68,0.15); color: var(--red); border: 1px solid rgba(255,68,68,0.3); }
+        .btn-red:hover { background: rgba(255,68,68,0.25); }
+
+        .btn-blue { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+        .btn-blue:hover { background: rgba(59,130,246,0.25); }
+
+        .btn-gold { background: rgba(245,197,24,0.15); color: var(--gold); border: 1px solid rgba(245,197,24,0.3); }
+        .btn-gold:hover { background: rgba(245,197,24,0.25); }
+
+        .btn-sm { padding: 6px 12px; font-size: 10px; border-radius: 7px; }
+
+        .btn-full { width: 100%; }
+
+        /* ── TABLE ── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            font-size: 11px;
+            color: var(--muted);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .data-table td {
+            padding: 12px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* ── PILLS ── */
+        .pill {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .pill-green { background: rgba(0,232,150,0.1); color: var(--primary-green); }
+        .pill-gold { background: rgba(245,197,24,0.1); color: var(--gold); }
+        .pill-red { background: rgba(255,68,68,0.1); color: var(--red); }
+        .pill-blue { background: rgba(59,130,246,0.1); color: var(--blue); }
+        .pill-muted { background: rgba(107,114,128,0.15); color: var(--muted); }
+
+        /* ── USER DETAIL CARD ── */
+        .user-detail-card {
+            background: var(--input-bg);
+            border: 1px solid rgba(0,232,150,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .detail-item { }
+        .detail-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+        .detail-value { font-size: 14px; font-weight: 500; }
+
+        /* ── COUPON DISPLAY ── */
+        .coupon-display {
+            background: rgba(0,232,150,0.05);
+            border: 2px dashed rgba(0,232,150,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .coupon-code {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: var(--primary-green);
+        }
+
+        /* ── TOAST ── */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .custom-toast {
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 14px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 13px;
+            max-width: 320px;
+            min-width: 260px;
+        }
+
+        .custom-toast.show { transform: translateX(0); }
+        .toast-success { border-left: 3px solid var(--primary-green); }
+        .toast-error { border-left: 3px solid var(--red); }
+        .toast-info { border-left: 3px solid var(--blue); }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 440px;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .empty-icon { font-size: 36px; margin-bottom: 10px; }
+        .empty-text { font-size: 13px; }
+
+        /* ── SEARCH BAR ── */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input { flex: 1; }
+
+        /* ── ACTION ROW ── */
+        .action-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 14px; height: 14px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Reject Modal -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal">
+            <div class="modal-title">Reject Withdrawal</div>
+            <input type="hidden" id="rejectWithdrawalId">
+            <div class="form-group">
+                <label class="form-label">Reason for Rejection</label>
+                <textarea id="rejectReason" class="classy-input" placeholder="Enter reason..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-red btn-full" onclick="confirmReject()">Confirm Rejection</button>
+                <button class="btn btn-full" style="background:var(--input-bg); color:var(--muted);" onclick="closeModal('rejectModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Vendor Modal -->
+    <div class="modal-overlay" id="editVendorModal">
+        <div class="modal">
+            <div class="modal-title">Edit Vendor</div>
+            <input type="hidden" id="editVendorId">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="editVendorUsername" class="classy-input" placeholder="Vendor username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="editVendorEmail" class="classy-input" placeholder="vendor@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">WhatsApp Number</label>
+                <input type="text" id="editVendorWhatsapp" class="classy-input" placeholder="+2348000000000">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-green btn-full" onclick="confirmEditVendor()">Save Changes</button>
+                <button class="btn btn-full" style="background:var(--input-bg); color:var(--muted);" onclick="closeModal('editVendorModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">FLUX<span>PAY</span></div>
+        <div class="nav-badge">ADMIN PANEL</div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </nav>
+
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-label">Overview</div>
+            <div class="sidebar-section">
+                <button class="sidebar-btn active" onclick="showSection('stats')">
+                    <span class="sidebar-icon">📊</span> Dashboard
+                </button>
+            </div>
+
+            <div class="sidebar-label">Management</div>
+            <div class="sidebar-section">
+                <button class="sidebar-btn" onclick="showSection('users')">
+                    <span class="sidebar-icon">👥</span> Users
+                </button>
+                <button class="sidebar-btn" onclick="showSection('vendors')">
+                    <span class="sidebar-icon">🏪</span> Vendors
+                </button>
+                <button class="sidebar-btn" onclick="showSection('packages')">
+                    <span class="sidebar-icon">📦</span> Packages
+                </button>
+                <button class="sidebar-btn" onclick="showSection('coupons')">
+                    <span class="sidebar-icon">🎟</span> Coupons
+                </button>
+            </div>
+
+            <div class="sidebar-label">Content</div>
+            <div class="sidebar-section">
+                <button class="sidebar-btn" onclick="showSection('posts')">
+                    <span class="sidebar-icon">📢</span> Sponsored Posts
+                </button>
+                <button class="sidebar-btn" onclick="showSection('announcements')">
+                    <span class="sidebar-icon">📰</span> Announcements
+                </button>
+            </div>
+
+            <div class="sidebar-label">Finance</div>
+            <div class="sidebar-section">
+                <button class="sidebar-btn" onclick="showSection('withdrawals')">
+                    <span class="sidebar-icon">💸</span> Withdrawals
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main-content">
+
+            <!-- ── STATS SECTION ── -->
+            <div class="section active" id="section-stats">
+                <div class="section-title">📊 Dashboard Overview</div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-value stat-green" id="statUsers">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Vendors</div>
+                        <div class="stat-value stat-blue" id="statVendors">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending ROI</div>
+                        <div class="stat-value stat-gold" id="statPendingROI">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Capital</div>
+                        <div class="stat-value stat-red" id="statPendingCapital">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Coupons</div>
+                        <div class="stat-value" id="statTotalCoupons">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Used Coupons</div>
+                        <div class="stat-value stat-green" id="statUsedCoupons">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Unused Coupons</div>
+                        <div class="stat-value stat-muted" id="statUnusedCoupons">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Locked Capital</div>
+                        <div class="stat-value stat-gold" id="statLockedCapital">—</div>
+                    </div>
+                </div>
+
+                <!-- Quick search on overview -->
+                <div class="card">
+                    <div class="card-title">Quick User Search</div>
+                    <div class="search-bar">
+                        <input type="text" id="quickSearch" class="classy-input" placeholder="Search by username or email...">
+                        <button class="btn btn-green" onclick="searchUser()">Search</button>
+                    </div>
+                    <div id="quickSearchResult"></div>
+                </div>
+            </div>
+
+            <!-- ── USERS SECTION ── -->
+            <div class="section" id="section-users">
+                <div class="section-title">👥 User Management</div>
+
+                <div class="card">
+                    <div class="search-bar">
+                        <input type="text" id="userSearch" class="classy-input" placeholder="Search by username or email...">
+                        <button class="btn btn-green" onclick="searchUser('userSearch', 'userSearchResult')">Search</button>
+                        <button class="btn btn-blue" onclick="loadAllUsers()">All Users</button>
+                    </div>
+                    <div id="userSearchResult"></div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Balance</th>
+                                    <th>Capital</th>
+                                    <th>Packages</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:30px;">Click "All Users" to load</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── VENDORS SECTION ── -->
+            <div class="section" id="section-vendors">
+                <div class="section-title">🏪 Vendor Management</div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Register New Vendor</div>
+                        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Vendors are users with the vendor role. Create their account here.</p>
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" id="vendorUsername" class="classy-input" placeholder="Vendor username">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="vendorEmail" class="classy-input" placeholder="vendor@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">WhatsApp Number</label>
+                            <input type="text" id="vendorWhatsapp" class="classy-input" placeholder="+2348000000000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="vendorPassword" class="classy-input" placeholder="Set initial password">
+                        </div>
+                        <button class="btn btn-green btn-full" onclick="registerVendor()">Register Vendor</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Active Vendors</div>
+                        <div id="vendorListAdmin">
+                            <div class="empty-state">
+                                <div class="empty-icon">🏪</div>
+                                <div class="empty-text">Loading vendors...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── PACKAGES SECTION ── -->
+            <div class="section" id="section-packages">
+                <div class="section-title">📦 Package Management</div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Create New Package</div>
+                        <div class="form-group">
+                            <label class="form-label">Package Name</label>
+                            <input type="text" id="pkgName" class="classy-input" placeholder="e.g. Silver, Gold, Premium">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price (₦)</label>
+                            <input type="number" id="pkgPrice" class="classy-input" placeholder="e.g. 50000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ROI Percent (%)</label>
+                            <input type="number" id="pkgROI" class="classy-input" placeholder="Default: 50" value="50">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Task Duration (Days)</label>
+                            <input type="number" id="pkgDays" class="classy-input" placeholder="Default: 31" value="31">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Capital Lock (Months)</label>
+                            <input type="number" id="pkgMonths" class="classy-input" placeholder="Default: 4" value="4">
+                        </div>
+                        <button class="btn btn-green btn-full" onclick="createPackage()">Create Package</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">All Packages</div>
+                        <div id="packagesList">
+                            <div class="empty-state">
+                                <div class="empty-icon">📦</div>
+                                <div class="empty-text">Loading packages...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── COUPONS SECTION ── -->
+            <div class="section" id="section-coupons">
+                <div class="section-title">🎟 Coupon Management</div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Generate Coupon</div>
+                        <div class="form-group">
+                            <label class="form-label">Coupon Code</label>
+                            <input type="text" id="couponCode" class="classy-input" placeholder="e.g. FP-SILVER-001" style="text-transform:uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Package</label>
+                            <select id="couponPackageId" class="classy-input">
+                                <option value="">Select Package...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Assign to Vendor</label>
+                            <select id="couponVendorId" class="classy-input">
+                                <option value="">Select Vendor...</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-green btn-full" onclick="generateCoupon()">Generate Coupon</button>
+                        <div class="coupon-display" id="couponDisplay">
+                            <div style="font-size:11px; color:var(--muted); margin-bottom:8px; letter-spacing:1px; text-transform:uppercase;">Generated Code</div>
+                            <div class="coupon-code" id="generatedCode"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Coupon Inventory</div>
+                        <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+                            <button class="btn btn-sm btn-green" onclick="loadCoupons()">All</button>
+                            <button class="btn btn-sm btn-blue" onclick="loadCoupons('false')">Unused</button>
+                            <button class="btn btn-sm btn-muted" onclick="loadCoupons('true')" style="background:var(--input-bg); color:var(--muted); border:1px solid var(--border);">Used</button>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Package</th>
+                                        <th>Vendor</th>
+                                        <th>Status</th>
+                                        <th>Used By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="couponsTableBody">
+                                    <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:20px;">Loading coupons...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SPONSORED POSTS SECTION ── -->
+            <div class="section" id="section-posts">
+                <div class="section-title">📢 Sponsored Posts</div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Create Daily Post</div>
+                        <div class="form-group">
+                            <label class="form-label">Title</label>
+                            <input type="text" id="postTitle" class="classy-input" placeholder="Post title">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Content / Caption</label>
+                            <textarea id="postContent" class="classy-input" placeholder="Share this post to earn today's reward..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Media URL (optional)</label>
+                            <input type="text" id="postMediaUrl" class="classy-input" placeholder="https://...image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Platform</label>
+                            <select id="postPlatform" class="classy-input">
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="twitter">Twitter</option>
+                                <option value="telegram">Telegram</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Task Date</label>
+                            <input type="date" id="postTaskDate" class="classy-input">
+                        </div>
+                        <button class="btn btn-green btn-full" onclick="createPost()">Publish Post</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">All Posts</div>
+                        <div id="postsList">
+                            <div class="empty-state">
+                                <div class="empty-icon">📢</div>
+                                <div class="empty-text">Loading posts...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── ANNOUNCEMENTS SECTION ── -->
+            <div class="section" id="section-announcements">
+                <div class="section-title">📰 Announcements</div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Post Announcement</div>
+                        <div class="form-group">
+                            <label class="form-label">Title</label>
+                            <input type="text" id="announcementTitle" class="classy-input" placeholder="Announcement title">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Message</label>
+                            <textarea id="announcementMessage" class="classy-input" placeholder="Write your announcement..."></textarea>
+                        </div>
+                        <button class="btn btn-green btn-full" onclick="createAnnouncement()">Post Announcement</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">All Announcements</div>
+                        <div id="announcementsList">
+                            <div class="empty-state">
+                                <div class="empty-icon">📰</div>
+                                <div class="empty-text">Loading announcements...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── WITHDRAWALS SECTION ── -->
+            <div class="section" id="section-withdrawals">
+                <div class="section-title">💸 Withdrawal Management</div>
+
+                <!-- Filter buttons -->
+                <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                    <button class="btn btn-green btn-sm" onclick="loadWithdrawals()">All</button>
+                    <button class="btn btn-sm btn-gold" onclick="loadWithdrawals('pending')">Pending</button>
+                    <button class="btn btn-sm btn-blue" onclick="loadWithdrawals('approved')">Approved</button>
+                    <button class="btn btn-sm" style="background:var(--input-bg); color:var(--muted); border:1px solid var(--border);" onclick="loadWithdrawals('paid')">Paid</button>
+                    <button class="btn btn-sm btn-red" onclick="loadWithdrawals('rejected')">Rejected</button>
+                    <button class="btn btn-sm" style="background:var(--input-bg); color:var(--text); border:1px solid var(--border);" onclick="loadWithdrawals(null,'ROI')">ROI Only</button>
+                    <button class="btn btn-sm" style="background:var(--input-bg); color:var(--text); border:1px solid var(--border);" onclick="loadWithdrawals(null,'Capital')">Capital Only</button>
+                </div>
+
+                <!-- User search -->
+                <div style="display:flex; gap:8px; margin-bottom:20px;">
+                    <input 
+                        type="text" 
+                        id="withdrawalUserSearch" 
+                        class="classy-input" 
+                        placeholder="🔍 Search by username or email..." 
+                        style="flex:1; padding:10px 14px;"
+                        onkeydown="if(event.key==='Enter') searchWithdrawalsByUser()"
+                    >
+                    <button class="btn btn-green" onclick="searchWithdrawalsByUser()" style="white-space:nowrap;">Search User</button>
+                    <button class="btn btn-sm" style="background:var(--input-bg); color:var(--muted); border:1px solid var(--border); white-space:nowrap;" onclick="document.getElementById('withdrawalUserSearch').value=''; loadWithdrawals();">Clear</button>
+                </div>
+
+                <div class="card">
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Bank</th>
+                                    <th>Account</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="withdrawalsTableBody">
+                                <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:30px;">Loading withdrawals...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // ── AUTH GUARD ──
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+        // ── TOAST ──
+        function showToast(message, type = 'info') {
+            const icons = { success: '✓', error: '✕', info: 'ℹ' };
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${type}`;
+            toast.innerHTML = `<span style="font-size:16px;flex-shrink:0">${icons[type]}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 4000);
+        }
+
+        // ── SECTION NAVIGATION ──
+        function showSection(name) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`section-${name}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            // Load data for section
+            const loaders = {
+                stats: loadStats,
+                users: loadAllUsers,
+                vendors: loadVendors,
+                packages: loadPackages,
+                coupons: () => { loadCoupons(); populateCouponDropdowns(); },
+                posts: loadPosts,
+                announcements: loadAnnouncements,
+                withdrawals: loadWithdrawals
+            };
+
+            if (loaders[name]) loaders[name]();
+        }
+
+        // ── MODAL ──
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        // ═══════════════════════════════════════
+        // ── STATS ──
+        // ═══════════════════════════════════════
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/admin/stats', { headers });
+                const data = await res.json();
+                if (!res.ok) return;
+                document.getElementById('statUsers').textContent = data.userCount || 0;
+                document.getElementById('statVendors').textContent = data.vendorCount || 0;
+                document.getElementById('statPendingROI').textContent = data.pendingROI || 0;
+                document.getElementById('statPendingCapital').textContent = data.pendingCapital || 0;
+                document.getElementById('statTotalCoupons').textContent = data.totalCoupons || 0;
+                document.getElementById('statUsedCoupons').textContent = data.usedCoupons || 0;
+                document.getElementById('statUnusedCoupons').textContent = data.unusedCoupons || 0;
+                document.getElementById('statLockedCapital').textContent = `₦${(data.totalLockedCapital || 0).toLocaleString()}`;
+            } catch (err) { console.error('Stats Error:', err); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── USER SEARCH ──
+        // ═══════════════════════════════════════
+        async function searchUser(inputId = 'quickSearch', resultId = 'quickSearchResult') {
+            const query = document.getElementById(inputId).value.trim();
+            if (!query) return showToast('Enter a search term', 'error');
+
+            try {
+                const res = await fetch(`/api/admin/users/search?query=${encodeURIComponent(query)}`, { headers });
+                const users = await res.json();
+
+                if (!res.ok || !users.length) {
+                    document.getElementById(resultId).innerHTML = `<p style="color:var(--muted); font-size:13px; margin-top:10px;">No users found.</p>`;
+                    return;
+                }
+
+                document.getElementById(resultId).innerHTML = users.map(u => `
+                    <div class="user-detail-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <div>
+                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:15px;">${u.username}</div>
+                                <div style="font-size:12px; color:var(--muted);">${u.email}</div>
+                            </div>
+                            <span class="pill pill-green">${u.role.toUpperCase()}</span>
+                        </div>
+                        <div class="user-detail-grid">
+                            <div class="detail-item">
+                                <div class="detail-label">ROI Balance</div>
+                                <div class="detail-value" style="color:var(--primary-green);">₦${(u.balance||0).toLocaleString()}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Locked Capital</div>
+                                <div class="detail-value" style="color:var(--gold);">₦${(u.lockedCapital||0).toLocaleString()}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Bank</div>
+                                <div class="detail-value">${u.bankDetails?.bankName || '—'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Account No.</div>
+                                <div class="detail-value">${u.bankDetails?.accountNumber || '—'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Account Name</div>
+                                <div class="detail-value">${u.bankDetails?.accountName || '—'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">WhatsApp</div>
+                                <div class="detail-value">${u.whatsappNumber || '—'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Active Packages</div>
+                                <div class="detail-value">${u.activePackages?.length || 0}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Joined</div>
+                                <div class="detail-value">${new Date(u.createdAt).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                showToast('Search error', 'error');
+            }
+        }
+
+        // ── LOAD ALL USERS ──
+        async function loadAllUsers() {
+            try {
+                const res = await fetch('/api/admin/users', { headers });
+                const users = await res.json();
+                if (!res.ok) return;
+
+                document.getElementById('usersTableBody').innerHTML = users.length
+                    ? users.map(u => `
+                        <tr>
+                            <td style="font-weight:600;">${u.username}</td>
+                            <td style="color:var(--muted);">${u.email}</td>
+                            <td style="color:var(--primary-green);">₦${(u.balance||0).toLocaleString()}</td>
+                            <td style="color:var(--gold);">₦${(u.lockedCapital||0).toLocaleString()}</td>
+                            <td><span class="pill pill-blue">${u.activePackages?.length || 0}</span></td>
+                            <td style="color:var(--muted);">${new Date(u.createdAt).toLocaleDateString()}</td>
+                        </tr>`).join('')
+                    : `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:30px;">No users found</td></tr>`;
+            } catch (err) { showToast('Error loading users', 'error'); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── VENDORS ──
+        // ═══════════════════════════════════════
+        async function loadVendors() {
+            try {
+                const res = await fetch('/api/admin/vendors', { headers });
+                const vendors = await res.json();
+
+                if (!res.ok || !vendors.length) {
+                    document.getElementById('vendorListAdmin').innerHTML = `
+                        <div class="empty-state"><div class="empty-icon">🏪</div><div class="empty-text">No vendors registered yet</div></div>`;
+                    return;
+                }
+
+                document.getElementById('vendorListAdmin').innerHTML = vendors.map(v => `
+                    <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                            <div style="flex:1;">
+                                <div style="font-weight:600; font-size:13px;">${v.username}</div>
+                                <div style="font-size:11px; color:var(--muted);">${v.email}</div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                                    📱 ${v.whatsappNumber || 'No WhatsApp set'}
+                                </div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                                    Assigned: <strong style="color:var(--text);">${v.vendorDetails?.assignedCoupons || 0}</strong> &nbsp;|&nbsp;
+                                    Redeemed: <strong style="color:var(--primary-green);">${v.vendorDetails?.redeemedCoupons || 0}</strong>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-shrink:0; align-items:center;">
+                                ${v.whatsappNumber ? `<a href="https://wa.me/${v.whatsappNumber.replace(/[^0-9]/g,'')}" target="_blank" class="btn btn-sm" style="background:rgba(37,211,102,0.15); color:#25D366; border:1px solid rgba(37,211,102,0.3); text-decoration:none; padding:6px 10px; border-radius:7px; font-size:10px; font-weight:700; font-family:'Syne',sans-serif;">WhatsApp</a>` : ''}
+                                <button class="btn btn-sm btn-blue" onclick="openEditVendorModal('${v._id}','${v.username}','${v.email}','${v.whatsappNumber || ''}')">Edit</button>
+                                <button class="btn btn-sm btn-red" onclick="deleteVendor('${v._id}')">Remove</button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            } catch (err) { showToast('Error loading vendors', 'error'); }
+        }
+
+        function openEditVendorModal(id, username, email, whatsapp) {
+            document.getElementById('editVendorId').value = id;
+            document.getElementById('editVendorUsername').value = username;
+            document.getElementById('editVendorEmail').value = email;
+            document.getElementById('editVendorWhatsapp').value = whatsapp;
+            openModal('editVendorModal');
+        }
+
+        async function confirmEditVendor() {
+            const id = document.getElementById('editVendorId').value;
+            const username = document.getElementById('editVendorUsername').value.trim();
+            const email = document.getElementById('editVendorEmail').value.trim();
+            const whatsappNumber = document.getElementById('editVendorWhatsapp').value.trim();
+
+            if (!username || !email) {
+                showToast('Username and email are required', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/admin/vendors/${id}`, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify({ username, email, whatsappNumber })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    closeModal('editVendorModal');
+                    loadVendors();
+                    populateCouponDropdowns();
+                }
+            } catch (err) { showToast('Error updating vendor', 'error'); }
+        }
+
+        async function deleteVendor(id) {
+            if (!confirm('Remove this vendor? This cannot be undone.')) return;
+            try {
+                const res = await fetch(`/api/admin/vendors/${id}`, { method: 'DELETE', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    loadVendors();
+                    populateCouponDropdowns();
+                }
+            } catch (err) { showToast('Error removing vendor', 'error'); }
+        }
+
+        async function registerVendor() {
+            const username = document.getElementById('vendorUsername').value.trim();
+            const email = document.getElementById('vendorEmail').value.trim();
+            const whatsappNumber = document.getElementById('vendorWhatsapp').value.trim();
+            const password = document.getElementById('vendorPassword').value;
+
+            if (!username || !email || !password) {
+                showToast('Username, email and password are required', 'error');
+                return;
+            }
+
+            try {
+                // Use dedicated admin vendor creation endpoint
+                const res = await fetch('/api/admin/vendors/create', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ username, email, password, whatsappNumber })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    ['vendorUsername','vendorEmail','vendorWhatsapp','vendorPassword'].forEach(id => document.getElementById(id).value = '');
+                    loadVendors();
+                    populateCouponDropdowns(); // Refresh vendor dropdown in coupons
+                }
+            } catch (err) { showToast('Error registering vendor', 'error'); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── PACKAGES ──
+        // ═══════════════════════════════════════
+        async function loadPackages() {
+            try {
+                const res = await fetch('/api/admin/packages', { headers });
+                const packages = await res.json();
+
+                if (!res.ok || !packages.length) {
+                    document.getElementById('packagesList').innerHTML = `
+                        <div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">No packages created yet</div></div>`;
+                    return;
+                }
+
+                document.getElementById('packagesList').innerHTML = packages.map(p => `
+                    <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-family:'Syne',sans-serif; font-weight:700;">${p.name}</div>
+                                <div style="font-size:12px; color:var(--muted); margin-top:3px;">
+                                    ₦${(p.price||0).toLocaleString()} &nbsp;·&nbsp; ${p.roiPercent}% ROI &nbsp;·&nbsp; ${p.roiDurationDays} days &nbsp;·&nbsp; ${p.capitalLockMonths} months lock
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span class="pill ${p.status === 'active' ? 'pill-green' : 'pill-red'}">${p.status.toUpperCase()}</span>
+                                <button class="btn btn-sm btn-blue" onclick="editPackage('${p._id}','${p.name}',${p.price},${p.roiPercent},${p.roiDurationDays},${p.capitalLockMonths})">Edit</button>
+                                <button class="btn btn-sm btn-red" onclick="deletePackage('${p._id}')">Delete</button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            } catch (err) { showToast('Error loading packages', 'error'); }
+        }
+
+        async function createPackage() {
+            const name = document.getElementById('pkgName').value.trim();
+            const price = document.getElementById('pkgPrice').value;
+            const roiPercent = document.getElementById('pkgROI').value;
+            const roiDurationDays = document.getElementById('pkgDays').value;
+            const capitalLockMonths = document.getElementById('pkgMonths').value;
+
+            if (!name || !price) { showToast('Package name and price are required', 'error'); return; }
+
+            try {
+                const res = await fetch('/api/admin/packages', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ name, price: Number(price), roiPercent: Number(roiPercent), roiDurationDays: Number(roiDurationDays), capitalLockMonths: Number(capitalLockMonths) })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    ['pkgName','pkgPrice'].forEach(id => document.getElementById(id).value = '');
+                    loadPackages();
+                    populateCouponDropdowns();
+                }
+            } catch (err) { showToast('Error creating package', 'error'); }
+        }
+
+        function editPackage(id, name, price, roiPercent, roiDurationDays, capitalLockMonths) {
+            // Pre-fill form with package data for editing
+            document.getElementById('pkgName').value = name;
+            document.getElementById('pkgPrice').value = price;
+            document.getElementById('pkgROI').value = roiPercent;
+            document.getElementById('pkgDays').value = roiDurationDays;
+            document.getElementById('pkgMonths').value = capitalLockMonths;
+
+            // Change button to update mode
+            const btn = document.querySelector('#section-packages .btn-green');
+            btn.textContent = 'Update Package';
+            btn.onclick = () => updatePackage(id);
+            btn.classList.remove('btn-green');
+            btn.classList.add('btn-gold');
+
+            showToast('Package loaded for editing. Make changes and click Update.', 'info');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function updatePackage(id) {
+            const name = document.getElementById('pkgName').value.trim();
+            const price = document.getElementById('pkgPrice').value;
+            const roiPercent = document.getElementById('pkgROI').value;
+            const roiDurationDays = document.getElementById('pkgDays').value;
+            const capitalLockMonths = document.getElementById('pkgMonths').value;
+
+            if (!name || !price) { showToast('Package name and price are required', 'error'); return; }
+
+            try {
+                const res = await fetch(`/api/admin/packages/${id}`, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify({ name, price: Number(price), roiPercent: Number(roiPercent), roiDurationDays: Number(roiDurationDays), capitalLockMonths: Number(capitalLockMonths) })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    // Reset form back to create mode
+                    ['pkgName','pkgPrice'].forEach(id => document.getElementById(id).value = '');
+                    document.getElementById('pkgROI').value = 50;
+                    document.getElementById('pkgDays').value = 31;
+                    document.getElementById('pkgMonths').value = 4;
+                    const btn = document.querySelector('#section-packages .btn-gold');
+                    if (btn) {
+                        btn.textContent = 'Create Package';
+                        btn.onclick = createPackage;
+                        btn.classList.remove('btn-gold');
+                        btn.classList.add('btn-green');
+                    }
+                    loadPackages();
+                    populateCouponDropdowns();
+                }
+            } catch (err) { showToast('Error updating package', 'error'); }
+        }
+
+        async function deletePackage(id) {
+            if (!confirm('Are you sure you want to delete this package? This cannot be undone.')) return;
+            try {
+                const res = await fetch(`/api/admin/packages/${id}`, { method: 'DELETE', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) { loadPackages(); populateCouponDropdowns(); }
+            } catch (err) { showToast('Error deleting package', 'error'); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── COUPONS ──
+        // ═══════════════════════════════════════
+        async function populateCouponDropdowns() {
+            try {
+                const [pkgRes, vendorRes] = await Promise.all([
+                    fetch('/api/admin/packages', { headers }),
+                    fetch('/api/admin/vendors', { headers })
+                ]);
+                const packages = await pkgRes.json();
+                const vendors = await vendorRes.json();
+
+                const pkgSelect = document.getElementById('couponPackageId');
+                const vendorSelect = document.getElementById('couponVendorId');
+
+                pkgSelect.innerHTML = `<option value="">Select Package...</option>` +
+                    packages.map(p => `<option value="${p._id}">${p.name} — ₦${(p.price||0).toLocaleString()}</option>`).join('');
+
+                vendorSelect.innerHTML = `<option value="">Select Vendor...</option>` +
+                    vendors.map(v => `<option value="${v._id}">${v.username}</option>`).join('');
+            } catch (err) {}
+        }
+
+        async function loadCoupons(isUsed = null) {
+            try {
+                const res = await fetch('/api/admin/coupons', { headers });
+                const coupons = await res.json();
+                if (!res.ok) return;
+
+                const filtered = isUsed !== null
+                    ? coupons.filter(c => String(c.isUsed) === isUsed)
+                    : coupons;
+
+                document.getElementById('couponsTableBody').innerHTML = filtered.length
+                    ? filtered.map(c => `
+                        <tr>
+                            <td style="font-family:'Courier New',monospace; font-weight:700; color:var(--primary-green);">${c.code}</td>
+                            <td>${c.packageId?.name || '—'}</td>
+                            <td>${c.vendorId?.username || '—'}</td>
+                            <td><span class="pill ${c.isUsed ? 'pill-muted' : 'pill-green'}">${c.isUsed ? 'USED' : 'UNUSED'}</span></td>
+                            <td style="color:var(--muted);">${c.usedBy?.username || '—'}</td>
+                        </tr>`).join('')
+                    : `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:20px;">No coupons found</td></tr>`;
+            } catch (err) { showToast('Error loading coupons', 'error'); }
+        }
+
+        async function generateCoupon() {
+            const code = document.getElementById('couponCode').value.trim().toUpperCase();
+            const packageId = document.getElementById('couponPackageId').value;
+            const vendorId = document.getElementById('couponVendorId').value;
+
+            if (!code || !packageId || !vendorId) {
+                showToast('Code, package and vendor are all required', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/coupons/generate', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ code, packageId, vendorId })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    document.getElementById('generatedCode').textContent = code;
+                    document.getElementById('couponDisplay').style.display = 'block';
+                    document.getElementById('couponCode').value = '';
+                    loadCoupons();
+                }
+            } catch (err) { showToast('Error generating coupon', 'error'); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── SPONSORED POSTS ──
+        // ═══════════════════════════════════════
+        async function loadPosts() {
+            try {
+                const res = await fetch('/api/admin/sponsored-posts', { headers });
+                const posts = await res.json();
+
+                if (!res.ok || !posts.length) {
+                    document.getElementById('postsList').innerHTML = `
+                        <div class="empty-state"><div class="empty-icon">📢</div><div class="empty-text">No posts yet</div></div>`;
+                    return;
+                }
+
+                document.getElementById('postsList').innerHTML = posts.map(p => `
+                    <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                            <div style="flex:1;">
+                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:13px;">${p.title}</div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:3px;">
+                                    ${new Date(p.taskDate).toLocaleDateString()} &nbsp;·&nbsp; ${p.platform.toUpperCase()}
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                                <span class="pill ${p.status === 'active' ? 'pill-green' : 'pill-red'}">${p.status.toUpperCase()}</span>
+                                <button class="btn btn-sm ${p.status === 'active' ? 'btn-red' : 'btn-green'}" onclick="togglePost('${p._id}')">
+                                    ${p.status === 'active' ? 'Deactivate' : 'Activate'}
+                                </button>
+                                <button class="btn btn-sm btn-red" onclick="deletePost('${p._id}')">Delete</button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            } catch (err) { showToast('Error loading posts', 'error'); }
+        }
+
+        async function createPost() {
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const mediaUrl = document.getElementById('postMediaUrl').value.trim();
+            const platform = document.getElementById('postPlatform').value;
+            const taskDate = document.getElementById('postTaskDate').value;
+
+            if (!title || !content || !platform || !taskDate) {
+                showToast('Title, content, platform and date are required', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/sponsored-posts', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ title, content, mediaUrl, platform, taskDate })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    ['postTitle','postContent','postMediaUrl','postTaskDate'].forEach(id => document.getElementById(id).value = '');
+                    loadPosts();
+                }
+            } catch (err) { showToast('Error creating post', 'error'); }
+        }
+
+        async function togglePost(id) {
+            try {
+                const res = await fetch(`/api/admin/sponsored-posts/${id}/toggle`, { method: 'PUT', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadPosts();
+            } catch (err) { showToast('Error toggling post', 'error'); }
+        }
+
+        async function deletePost(id) {
+            if (!confirm('Delete this sponsored post? This cannot be undone.')) return;
+            try {
+                const res = await fetch(`/api/admin/sponsored-posts/${id}`, { method: 'DELETE', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadPosts();
+            } catch (err) { showToast('Error deleting post', 'error'); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── ANNOUNCEMENTS ──
+        // ═══════════════════════════════════════
+        async function loadAnnouncements() {
+            try {
+                const res = await fetch('/api/admin/announcements', { headers });
+                const announcements = await res.json();
+
+                if (!res.ok || !announcements.length) {
+                    document.getElementById('announcementsList').innerHTML = `
+                        <div class="empty-state"><div class="empty-icon">📰</div><div class="empty-text">No announcements yet</div></div>`;
+                    return;
+                }
+
+                document.getElementById('announcementsList').innerHTML = announcements.map(a => `
+                    <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                            <div style="flex:1;">
+                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:13px;">${a.title}</div>
+                                <div style="font-size:12px; color:var(--muted); margin-top:4px;">${a.message}</div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:4px;">${new Date(a.createdAt).toLocaleDateString()}</div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                                <span class="pill ${a.status === 'active' ? 'pill-green' : 'pill-muted'}">${a.status.toUpperCase()}</span>
+                                <button class="btn btn-sm btn-red" onclick="deleteAnnouncement('${a._id}')">Delete</button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            } catch (err) { showToast('Error loading announcements', 'error'); }
+        }
+
+        async function createAnnouncement() {
+            const title = document.getElementById('announcementTitle').value.trim();
+            const message = document.getElementById('announcementMessage').value.trim();
+
+            if (!title || !message) { showToast('Title and message are required', 'error'); return; }
+
+            try {
+                const res = await fetch('/api/admin/announcements', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ title, message })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    document.getElementById('announcementTitle').value = '';
+                    document.getElementById('announcementMessage').value = '';
+                    loadAnnouncements();
+                }
+            } catch (err) { showToast('Error posting announcement', 'error'); }
+        }
+
+        async function deleteAnnouncement(id) {
+            if (!confirm('Delete this announcement? This cannot be undone.')) return;
+            try {
+                const res = await fetch(`/api/admin/announcements/${id}`, { method: 'DELETE', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadAnnouncements();
+            } catch (err) { showToast('Error deleting announcement', 'error'); }
+        }
+
+        // ═══════════════════════════════════════
+        // ── WITHDRAWALS ──
+        // ═══════════════════════════════════════
+        function searchWithdrawalsByUser() {
+            const query = document.getElementById('withdrawalUserSearch').value.trim();
+            if (!query) { loadWithdrawals(); return; }
+            loadWithdrawals(null, null, query);
+        }
+
+        async function loadWithdrawals(status = null, type = null, username = null) {
+            try {
+                let url = '/api/admin/withdrawals?';
+                if (status) url += `status=${status}&`;
+                if (type) url += `type=${type}&`;
+                if (username) url += `username=${encodeURIComponent(username)}&`;
+
+                const res = await fetch(url, { headers });
+                const withdrawals = await res.json();
+
+                if (!res.ok) return;
+
+                document.getElementById('withdrawalsTableBody').innerHTML = withdrawals.length
+                    ? withdrawals.map(w => {
+                        const statusPill = {
+                            pending: 'pill-gold',
+                            approved: 'pill-blue',
+                            paid: 'pill-green',
+                            rejected: 'pill-red'
+                        }[w.status] || 'pill-muted';
+
+                        const actions = w.status === 'pending'
+                            ? `<div class="action-row">
+                                <button class="btn btn-sm btn-blue" onclick="approveWithdrawal('${w._id}')">Approve</button>
+                                <button class="btn btn-sm btn-red" onclick="openRejectModal('${w._id}')">Reject</button>
+                               </div>`
+                            : w.status === 'approved'
+                            ? `<button class="btn btn-sm btn-green" onclick="markPaid('${w._id}')">Mark Paid</button>`
+                            : `<span style="color:var(--muted); font-size:12px;">—</span>`;
+
+                        // Row background highlight based on status
+                        const rowBg = {
+                            pending: 'background: rgba(251,191,36,0.06);',
+                            approved: 'background: rgba(59,130,246,0.06);',
+                            paid: 'background: rgba(22,199,132,0.06);',
+                            rejected: 'background: rgba(239,68,68,0.06);'
+                        }[w.status] || '';
+
+                        const adminNote = w.adminNote
+                            ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Note: ${w.adminNote}</div>`
+                            : '';
+                        const payRef = w.paymentReference
+                            ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Ref: ${w.paymentReference}</div>`
+                            : '';
+
+                        return `
+                        <tr style="${rowBg}">
+                            <td style="color:var(--muted);">${new Date(w.createdAt).toLocaleDateString()}</td>
+                            <td style="font-weight:600;">${w.userId?.username || '—'}<br><span style="font-size:11px; color:var(--muted);">${w.userId?.email || ''}</span></td>
+                            <td><span class="pill ${w.type === 'ROI' ? 'pill-green' : 'pill-gold'}">${w.type}</span></td>
+                            <td style="font-weight:700; color:var(--primary-green);">₦${(w.amount||0).toLocaleString()}</td>
+                            <td style="color:var(--muted);">${w.bankDetails?.bankName || '—'}<br><span style="font-size:11px;">${w.bankDetails?.accountName || ''}</span></td>
+                            <td style="color:var(--muted);">${w.bankDetails?.accountNumber || '—'}</td>
+                            <td><span class="pill ${statusPill}">${w.status.toUpperCase()}</span>${adminNote}${payRef}</td>
+                            <td>${actions}</td>
+                        </tr>`;
+                    }).join('')
+                    : `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:30px;">No withdrawals found</td></tr>`;
+            } catch (err) { showToast('Error loading withdrawals', 'error'); }
+        }
+
+        async function approveWithdrawal(id) {
+            try {
+                const res = await fetch(`/api/admin/withdrawals/${id}/approve`, { method: 'PUT', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadWithdrawals();
+            } catch (err) { showToast('Approval failed', 'error'); }
+        }
+
+        async function markPaid(id) {
+            const ref = prompt('Enter payment reference (optional):') || '';
+            try {
+                const res = await fetch(`/api/admin/withdrawals/${id}/paid`, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify({ paymentReference: ref })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadWithdrawals();
+            } catch (err) { showToast('Error marking as paid', 'error'); }
+        }
+
+        function openRejectModal(id) {
+            document.getElementById('rejectWithdrawalId').value = id;
+            document.getElementById('rejectReason').value = '';
+            openModal('rejectModal');
+        }
+
+        async function confirmReject() {
+            const id = document.getElementById('rejectWithdrawalId').value;
+            const reason = document.getElementById('rejectReason').value.trim();
+
+            if (!reason) { showToast('Please provide a rejection reason', 'error'); return; }
+
+            try {
+                const res = await fetch(`/api/admin/withdrawals/${id}/reject`, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify({ reason })
+                });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) { closeModal('rejectModal'); loadWithdrawals(); }
+            } catch (err) { showToast('Rejection failed', 'error'); }
+        }
+
+        // ── LOGOUT ──
+        function logout() { localStorage.clear(); window.location.href = '/login'; }
+
+        // ── INIT ──
+        window.onload = () => {
+            loadStats();
+            // Set today's date as default for post date
+            document.getElementById('postTaskDate').valueAsDate = new Date();
+        };
+    </script>
+</body>
+</html>
