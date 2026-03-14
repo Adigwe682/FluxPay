@@ -5,23 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | FluxPay</title>
     <link rel="stylesheet" href="/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --primary-green: #00e896;
-            --green-dim: #00c47a;
-            --bg: #060809;
-            --card-bg: #0d1117;
-            --card-bg2: #101820;
-            --border: rgba(255,255,255,0.07);
-            --text: #f0f0f0;
-            --muted: #6b7280;
+            --green: #00e896;
+            --green-bright: #00ffaa;
+            --green-dim: rgba(0,232,150,0.08);
+            --bg: #030608;
+            --card: #080f12;
+            --card2: #0d1820;
+            --border: rgba(255,255,255,0.06);
+            --border-green: rgba(0,232,150,0.18);
+            --text: #f0f4f8;
+            --muted: rgba(255,255,255,0.35);
             --gold: #f5c518;
             --red: #ff4444;
             --blue: #3b82f6;
-            --input-bg: #111820;
+            --input-bg: #0a1520;
         }
 
         body {
@@ -29,31 +31,66 @@
             color: var(--text);
             font-family: 'DM Sans', sans-serif;
             min-height: 100vh;
+            position: relative;
         }
 
-        /* ── ANNOUNCEMENT BAR ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,232,150,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,232,150,0.02) 1px, transparent 1px);
+            background-size: 52px 52px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-tr {
+            position: fixed;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(0,232,150,0.05) 0%, transparent 65%);
+            top: -200px; right: -150px;
+            pointer-events: none;
+            z-index: 0;
+            animation: breathe 8s ease-in-out infinite;
+        }
+        .glow-bl {
+            position: fixed;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,0.04) 0%, transparent 65%);
+            bottom: -150px; left: -100px;
+            pointer-events: none;
+            z-index: 0;
+            animation: breathe 10s ease-in-out infinite reverse;
+        }
+        @keyframes breathe {
+            0%,100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+
+        /* ANNOUNCEMENT BAR */
         .announcement-bar {
-            background: rgba(0, 232, 150, 0.05);
-            border-bottom: 1px solid rgba(0, 232, 150, 0.1);
-            padding: 10px 20px;
+            background: #060809;
+            border-bottom: 1px solid rgba(0,232,150,0.1);
+            padding: 9px 20px;
             display: flex;
             align-items: center;
             gap: 12px;
             position: sticky;
             top: 0;
             z-index: 1000;
-            backdrop-filter: blur(10px);
         }
 
         .announce-badge {
-            background: var(--primary-green);
+            background: var(--green);
             color: #000;
             padding: 3px 10px;
             border-radius: 6px;
-            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
             font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
@@ -61,7 +98,7 @@
         }
 
         .live-dot {
-            width: 6px; height: 6px;
+            width: 5px; height: 5px;
             background: #000;
             border-radius: 50%;
             animation: blink 1.5s infinite;
@@ -79,8 +116,10 @@
         .announce-text span {
             position: absolute;
             white-space: nowrap;
-            font-size: 12px;
-            color: rgba(255,255,255,0.6);
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 0.5px;
             animation: marquee 25s linear infinite;
             padding-left: 100%;
         }
@@ -90,116 +129,202 @@
             100% { transform: translateX(-100%); }
         }
 
-        /* ── NAVBAR ── */
+        /* NAVBAR */
         .navbar {
-            background: rgba(6, 8, 9, 0.95);
+            background: rgba(3,6,8,0.95);
             border-bottom: 1px solid var(--border);
-            padding: 14px 24px;
+            padding: 14px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            backdrop-filter: blur(15px);
+            backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 100;
         }
 
-        .nav-brand {
+        .navbar::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 5%; right: 5%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,232,150,0.15), transparent);
+        }
+
+        .nav-brand { display: flex; align-items: center; gap: 10px; }
+
+        .nav-brand-icon {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, rgba(0,232,150,0.15), rgba(0,232,150,0.05));
+            border: 1px solid var(--border-green);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-family: 'Syne', sans-serif;
-            font-size: 20px;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--green);
+        }
+
+        .nav-brand-text {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
             font-weight: 800;
             letter-spacing: 3px;
             color: var(--text);
         }
 
-        .nav-brand span { color: var(--primary-green); }
+        .nav-brand-text span { color: var(--green); }
 
-        .nav-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+        .nav-right { display: flex; align-items: center; gap: 16px; }
 
-        .nav-greeting {
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .nav-greeting strong {
-            color: var(--primary-green);
-            font-weight: 600;
-        }
+        .nav-greeting { font-size: 13px; color: var(--muted); }
+        .nav-greeting strong { color: var(--green); font-weight: 600; }
 
         .logout-btn {
-            background: rgba(255, 68, 68, 0.1);
+            background: rgba(255,68,68,0.08);
             color: var(--red);
-            border: 1px solid rgba(255, 68, 68, 0.2);
+            border: 1px solid rgba(255,68,68,0.18);
             padding: 7px 16px;
             border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
             cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
             transition: all 0.2s;
+            text-transform: uppercase;
         }
 
-        .logout-btn:hover {
-            background: rgba(255, 68, 68, 0.2);
-        }
+        .logout-btn:hover { background: rgba(255,68,68,0.15); }
 
-        /* ── MAIN GRID ── */
+        /* MAIN GRID */
         .dashboard-grid {
-            padding: 24px;
+            padding: 28px;
             display: grid;
-            gap: 20px;
+            gap: 18px;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             max-width: 1400px;
             margin: 0 auto;
+            position: relative;
+            z-index: 10;
         }
 
-        /* ── CARDS ── */
+        /* CARDS */
         .card {
-            background: var(--card-bg);
+            background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 20px;
             padding: 24px;
-            transition: border-color 0.2s;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            position: relative;
+            overflow: hidden;
         }
 
-        .card:hover { border-color: rgba(0, 232, 150, 0.15); }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+        }
+
+        .card:hover {
+            border-color: rgba(0,232,150,0.12);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,232,150,0.04);
+        }
+
+        .card-green-accent::before {
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+            opacity: 0.4;
+        }
+
+        .card-gold-accent::before {
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.4;
+        }
 
         .card-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 13px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--muted);
-            margin-bottom: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
+
+        .card-title-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+        .dot-gold { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+        .dot-blue { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
 
         .big-amount {
             font-family: 'Syne', sans-serif;
-            font-size: clamp(20px, 4vw, 34px);
+            font-size: clamp(22px, 4vw, 36px);
             font-weight: 800;
             letter-spacing: -1px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
             max-width: 100%;
         }
 
-        .amount-green { color: var(--primary-green); }
+        .amount-green { color: var(--green); }
         .amount-gold { color: var(--gold); }
 
         .amount-sub {
-            font-size: 12px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
             color: var(--muted);
+            letter-spacing: 0.5px;
             margin-bottom: 18px;
         }
 
-        /* ── BUTTONS ── */
+        /* PROGRESS */
+        .progress-wrap { margin: 14px 0; }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            height: 5px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--green-bright));
+            border-radius: 3px;
+            transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .progress-fill-gold {
+            background: linear-gradient(90deg, var(--gold), #ffe066);
+        }
+
+        /* BUTTONS */
         .btn {
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 12px 20px;
             font-family: 'Syne', sans-serif;
             font-size: 12px;
@@ -212,100 +337,81 @@
         }
 
         .btn-green {
-            background: var(--primary-green);
+            background: var(--green);
             color: #000;
+            box-shadow: 0 4px 16px rgba(0,232,150,0.15);
         }
 
         .btn-green:hover:not(:disabled) {
-            background: #00ffaa;
-            box-shadow: 0 6px 20px rgba(0, 232, 150, 0.3);
+            background: var(--green-bright);
             transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0,232,150,0.3);
         }
 
         .btn-locked {
-            background: var(--input-bg);
-            color: #3a4550;
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.2);
             border: 1px solid var(--border);
             cursor: not-allowed;
+            font-size: 11px;
         }
 
         .btn-gold {
             background: var(--gold);
             color: #000;
+            box-shadow: 0 4px 16px rgba(245,197,24,0.15);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            background: #ffe566;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(245,197,24,0.3);
         }
 
         .btn-outline {
             background: transparent;
-            color: var(--primary-green);
-            border: 1px solid rgba(0, 232, 150, 0.3);
+            color: var(--green);
+            border: 1px solid var(--border-green);
         }
 
-        .btn-outline:hover {
-            background: rgba(0, 232, 150, 0.05);
-        }
+        .btn-outline:hover { background: var(--green-dim); }
 
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-        /* ── PROGRESS BAR ── */
-        .progress-wrap {
-            margin: 14px 0;
-        }
-
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            color: var(--muted);
-            margin-bottom: 6px;
-        }
-
-        .progress-bar {
-            height: 6px;
-            background: var(--input-bg);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary-green), #00ffaa);
-            border-radius: 3px;
-            transition: width 0.6s ease;
-        }
-
-        .progress-fill-gold {
-            background: linear-gradient(90deg, var(--gold), #ffe066);
-        }
-
-        /* ── PACKAGE ITEMS ── */
+        /* PACKAGE ITEMS */
         .package-item {
-            background: var(--input-bg);
+            background: var(--card2);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 14px 16px;
             margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
             transition: border-color 0.2s;
         }
 
-        .package-item:hover { border-color: rgba(0,232,150,0.2); }
+        .package-item:hover { border-color: rgba(0,232,150,0.15); }
+
+        .pkg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 8px;
+        }
 
         .pkg-left { display: flex; align-items: center; gap: 12px; }
 
         .pkg-icon {
-            width: 40px; height: 40px;
+            width: 38px; height: 38px;
             border-radius: 10px;
-            background: rgba(0,232,150,0.08);
-            border: 1px solid rgba(0,232,150,0.2);
+            background: linear-gradient(135deg, rgba(0,232,150,0.12), rgba(0,232,150,0.04));
+            border: 1px solid var(--border-green);
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Syne', sans-serif;
             font-weight: 800;
             font-size: 14px;
-            color: var(--primary-green);
+            color: var(--green);
             flex-shrink: 0;
         }
 
@@ -313,68 +419,68 @@
             font-family: 'Syne', sans-serif;
             font-size: 14px;
             font-weight: 700;
+            color: var(--text);
         }
 
         .pkg-sub {
-            font-size: 11px;
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 3px;
+            letter-spacing: 0.5px;
         }
 
         .pkg-badge {
-            background: rgba(0,232,150,0.1);
-            color: var(--primary-green);
-            border: 1px solid rgba(0,232,150,0.2);
+            background: rgba(0,232,150,0.08);
+            color: var(--green);
+            border: 1px solid rgba(0,232,150,0.18);
             padding: 4px 10px;
             border-radius: 20px;
-            font-size: 11px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
             font-weight: 700;
-            font-family: 'Syne', sans-serif;
             white-space: nowrap;
         }
 
-        /* ── AD / TASK CARD ── */
+        /* AD CARD */
         .ad-container {
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid var(--border);
             margin-bottom: 16px;
             position: relative;
-            background: var(--input-bg);
+            background: var(--card2);
             min-height: 160px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .ad-container img {
-            width: 100%;
-            display: block;
-        }
+        .ad-container img { width: 100%; display: block; }
 
         .ad-badge {
             position: absolute;
-            bottom: 10px;
-            left: 10px;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(5px);
-            color: rgba(255,255,255,0.6);
-            font-size: 10px;
+            bottom: 10px; left: 10px;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            color: rgba(255,255,255,0.5);
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
             padding: 4px 10px;
             border-radius: 20px;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
+            border: 1px solid rgba(255,255,255,0.1);
         }
 
         .no-post {
             text-align: center;
             padding: 30px;
             color: var(--muted);
-            font-size: 13px;
         }
 
-        .no-post-icon { font-size: 32px; margin-bottom: 8px; }
+        .no-post-icon { font-size: 28px; margin-bottom: 8px; opacity: 0.4; }
 
-        /* ── TASK PACKAGES LIST ── */
+        /* TASK LIST */
         .task-pkg-list {
             display: flex;
             flex-direction: column;
@@ -386,46 +492,74 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: var(--input-bg);
+            background: var(--card2);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 10px 14px;
+            transition: border-color 0.2s;
         }
 
+        .task-pkg-row:hover { border-color: rgba(0,232,150,0.12); }
+
         .task-pkg-name {
-            font-size: 13px;
-            font-weight: 600;
             font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .task-done {
-            color: var(--primary-green);
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .task-btn {
-            background: var(--primary-green);
-            color: #000;
-            border: none;
-            border-radius: 8px;
-            padding: 7px 14px;
+            color: var(--green);
+            font-family: 'Space Mono', monospace;
             font-size: 11px;
             font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            transition: all 0.2s;
         }
 
-        .task-btn:hover { background: #00ffaa; }
+        .task-btn-share {
+            background: rgba(0,232,150,0.08);
+            color: var(--green);
+            border: 1px solid rgba(0,232,150,0.2);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
 
-        /* ── INPUTS ── */
+        .task-btn-share:hover { background: rgba(0,232,150,0.15); transform: translateY(-1px); }
+
+        .task-btn-complete {
+            background: var(--green);
+            color: #000;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            animation: pulse-green 1.5s infinite;
+        }
+
+        .task-btn-complete:hover { background: var(--green-bright); transform: translateY(-1px); }
+
+        @keyframes pulse-green {
+            0%,100% { box-shadow: 0 0 0 0 rgba(0,232,150,0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(0,232,150,0); }
+        }
+
+        /* INPUTS */
         .classy-input {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 12px 16px;
             color: var(--text);
             font-family: 'DM Sans', sans-serif;
@@ -434,88 +568,106 @@
             transition: all 0.2s;
         }
 
-        .classy-input::placeholder { color: #3a4550; }
+        .classy-input::placeholder { color: rgba(255,255,255,0.15); }
 
         .classy-input:focus {
-            border-color: var(--primary-green);
-            background: rgba(0,232,150,0.04);
-            box-shadow: 0 0 0 3px rgba(0,232,150,0.08);
+            border-color: var(--green);
+            background: rgba(0,232,150,0.03);
+            box-shadow: 0 0 0 3px rgba(0,232,150,0.07);
         }
 
         .form-group { margin-bottom: 14px; }
 
         .form-label {
             display: block;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 1px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
             color: var(--muted);
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
 
-        /* ── TABLE ── */
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        /* TABLE */
+        .history-table { width: 100%; border-collapse: collapse; }
 
         .history-table th {
             text-align: left;
-            font-size: 11px;
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
             color: var(--muted);
-            padding: 10px 12px;
+            padding: 10px 14px;
             border-bottom: 1px solid var(--border);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-family: 'Syne', sans-serif;
+            letter-spacing: 1px;
         }
 
         .history-table td {
-            padding: 13px 12px;
+            padding: 13px 14px;
             font-size: 13px;
             border-bottom: 1px solid rgba(255,255,255,0.03);
         }
 
+        .history-table tr:hover td { background: rgba(255,255,255,0.02); }
+
         .status-pill {
             padding: 3px 10px;
             border-radius: 20px;
-            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
             font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
         }
 
-        .status-pending { background: rgba(245,197,24,0.1); color: var(--gold); }
-        .status-approved { background: rgba(59,130,246,0.1); color: var(--blue); }
-        .status-paid { background: rgba(0,232,150,0.1); color: var(--primary-green); }
-        .status-rejected { background: rgba(255,68,68,0.1); color: var(--red); }
+        .status-pending { background: rgba(245,197,24,0.1); color: var(--gold); border: 1px solid rgba(245,197,24,0.2); }
+        .status-approved { background: rgba(59,130,246,0.1); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+        .status-paid { background: rgba(0,232,150,0.1); color: var(--green); border: 1px solid rgba(0,232,150,0.2); }
+        .status-rejected { background: rgba(255,68,68,0.1); color: var(--red); border: 1px solid rgba(255,68,68,0.2); }
 
-        /* ── VENDOR LIST ── */
+        /* VENDOR */
         .vendor-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--input-bg);
+            background: var(--card2);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 12px 16px;
             margin-bottom: 8px;
+            transition: border-color 0.2s;
+            cursor: pointer;
         }
 
-        .vendor-name { font-size: 13px; font-weight: 500; }
+        .vendor-item:hover { border-color: rgba(0,232,150,0.15); }
+        .vendor-name { font-size: 13px; font-weight: 600; color: var(--text); }
+
+        .vendor-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+        }
+
         .vendor-link {
-            color: var(--primary-green);
-            font-size: 11px;
+            color: var(--green);
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
             font-weight: 700;
             text-decoration: none;
-            font-family: 'Syne', sans-serif;
             letter-spacing: 0.5px;
-            transition: color 0.2s;
+            transition: all 0.2s;
+            border: 1px solid rgba(0,232,150,0.2);
+            padding: 5px 12px;
+            border-radius: 8px;
+            background: rgba(0,232,150,0.05);
+            white-space: nowrap;
         }
-        .vendor-link:hover { color: #00ffaa; }
 
-        /* ── SUPPORT BTN ── */
+        .vendor-link:hover { color: var(--green-bright); background: rgba(0,232,150,0.1); }
+
+        /* SUPPORT */
         .support-btn {
             display: inline-flex;
             align-items: center;
@@ -523,59 +675,119 @@
             background: #25D366;
             color: white;
             padding: 12px 24px;
-            border-radius: 10px;
+            border-radius: 12px;
+            font-family: 'Syne', sans-serif;
             font-weight: 700;
             font-size: 13px;
             text-decoration: none;
-            font-family: 'Syne', sans-serif;
             transition: all 0.2s;
             flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(37,211,102,0.2);
         }
 
-        .support-btn:hover { background: #1ebe5d; transform: translateY(-1px); }
+        .support-btn:hover { background: #1ebe5d; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,211,102,0.3); }
 
-        /* ── FOOTER ── */
+        /* COLLAPSIBLE */
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .collapse-arrow {
+            color: var(--muted);
+            font-size: 12px;
+            transition: transform 0.3s ease;
+            width: 24px; height: 24px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SECTION DIVIDER */
+        .section-divider {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 4px 0;
+        }
+
+        .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+
+        .section-divider-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* FOOTER */
         .dashboard-footer {
             margin-top: 40px;
-            padding: 24px;
+            padding: 28px;
             border-top: 1px solid var(--border);
             text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .dashboard-footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 20%; right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,232,150,0.2), transparent);
         }
 
         .footer-brand {
             font-family: 'Syne', sans-serif;
             font-size: 16px;
             font-weight: 800;
-            letter-spacing: 3px;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.3);
         }
 
-        .footer-brand span { color: var(--primary-green); }
+        .footer-brand span { color: rgba(0,232,150,0.6); }
 
         .footer-copy {
-            font-size: 11px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
             color: var(--muted);
             margin-top: 6px;
+            letter-spacing: 1px;
         }
 
-        /* ── EMPTY STATE ── */
-        .empty-state {
-            text-align: center;
-            padding: 30px 20px;
-            color: var(--muted);
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 28px 20px; color: var(--muted); }
+        .empty-icon { font-size: 30px; margin-bottom: 10px; opacity: 0.35; }
+
+        .empty-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: rgba(255,255,255,0.35);
         }
 
-        .empty-icon { font-size: 36px; margin-bottom: 10px; }
-        .empty-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-        .empty-sub { font-size: 12px; }
+        .empty-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
 
-        /* ── FULL WIDTH ── */
         .col-full { grid-column: 1 / -1; }
 
-        /* ── TOAST ── */
+        /* TOAST */
         .toast-container {
             position: fixed;
-            top: 24px;
-            right: 24px;
+            top: 24px; right: 24px;
             z-index: 9999;
             display: flex;
             flex-direction: column;
@@ -583,16 +795,16 @@
         }
 
         .custom-toast {
-            background: var(--card-bg);
+            background: var(--card2);
             color: var(--text);
-            padding: 14px 20px;
-            border-radius: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             gap: 12px;
             border: 1px solid var(--border);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-            transform: translateX(120%);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+            transform: translateX(130%);
             transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             font-size: 13px;
             max-width: 320px;
@@ -600,15 +812,14 @@
         }
 
         .custom-toast.show { transform: translateX(0); }
-        .toast-success { border-left: 3px solid var(--primary-green); }
+        .toast-success { border-left: 3px solid var(--green); }
         .toast-error { border-left: 3px solid var(--red); }
         .toast-info { border-left: 3px solid var(--blue); }
-        .toast-icon { font-size: 16px; flex-shrink: 0; }
+        .toast-icon { font-size: 15px; flex-shrink: 0; }
 
-        /* Spinner */
         .spinner {
             width: 14px; height: 14px;
-            border: 2px solid rgba(0,0,0,0.3);
+            border: 2px solid rgba(0,0,0,0.25);
             border-top-color: #000;
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
@@ -617,55 +828,16 @@
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ── TASK BUTTON STATES ── */
-        .task-btn-share {
-            background: rgba(0, 232, 150, 0.1);
-            color: var(--primary-green);
-            border: 1px solid rgba(0, 232, 150, 0.3);
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            cursor: pointer;
-            letter-spacing: 0.5px;
-            transition: all 0.2s;
-            white-space: nowrap;
-        }
-
-        .task-btn-share:hover {
-            background: rgba(0, 232, 150, 0.2);
-            transform: translateY(-1px);
-        }
-
-        .task-btn-complete {
-            background: var(--primary-green);
-            color: #000;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            cursor: pointer;
-            letter-spacing: 0.5px;
-            transition: all 0.2s;
-            white-space: nowrap;
-            animation: pulse-green 1.5s infinite;
-        }
-
-        .task-btn-complete:hover {
-            background: #00ffaa;
-            transform: translateY(-1px);
-        }
-
-        @keyframes pulse-green {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 232, 150, 0.4); }
-            50% { box-shadow: 0 0 0 6px rgba(0, 232, 150, 0); }
+        @media (max-width: 640px) {
+            .dashboard-grid { padding: 16px; gap: 14px; }
+            .navbar { padding: 12px 16px; }
+            .nav-greeting { display: none; }
         }
     </style>
 </head>
 <body>
+    <div class="glow-tr"></div>
+    <div class="glow-bl"></div>
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- Announcement Bar -->
@@ -680,7 +852,10 @@
 
     <!-- Navbar -->
     <nav class="navbar">
-        <div class="nav-brand">FLUX<span>PAY</span></div>
+        <div class="nav-brand">
+            <div class="nav-brand-icon">F</div>
+            <div class="nav-brand-text">FLUX<span>PAY</span></div>
+        </div>
         <div class="nav-right">
             <div class="nav-greeting">Welcome, <strong id="userNameDisplay">User</strong></div>
             <button class="logout-btn" onclick="logout()">Logout</button>
@@ -690,47 +865,43 @@
     <!-- Dashboard Grid -->
     <div class="dashboard-grid">
 
-        <!-- ROI Balance Card -->
-        <div class="card">
-            <div class="card-title">Available ROI Balance</div>
+        <!-- ROI Balance -->
+        <div class="card card-green-accent">
+            <div class="card-title"><div class="card-title-dot dot-green"></div>Available ROI Balance</div>
             <div class="big-amount amount-green">₦<span id="balance">0.00</span></div>
             <div class="amount-sub">Withdrawable after 31 task completions</div>
             <div class="progress-wrap">
                 <div class="progress-label">
-                    <span>Task Progress</span>
+                    <span>Day Progress</span>
                     <span id="taskProgressLabel">0 / 31</span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="taskProgressFill" style="width: 0%"></div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="taskProgressFill" style="width:0%"></div>
                 </div>
             </div>
-            <button id="withdrawProfitBtn" class="btn btn-locked" disabled>
-                Withdraw via Active Packages ↓
-            </button>
+            <button id="withdrawProfitBtn" class="btn btn-locked" disabled>Withdraw via Active Packages ↓</button>
         </div>
 
-        <!-- Locked Capital Card -->
-        <div class="card">
-            <div class="card-title">Locked Capital</div>
+        <!-- Locked Capital -->
+        <div class="card card-gold-accent">
+            <div class="card-title"><div class="card-title-dot dot-gold"></div>Locked Capital</div>
             <div class="big-amount amount-gold">₦<span id="lockedCapital">0.00</span></div>
-            <div class="amount-sub">Released after 4-month maturity period</div>
+            <div class="amount-sub">Released after 5-month maturity period</div>
             <div class="progress-wrap">
                 <div class="progress-label">
                     <span>Capital Lock Period</span>
                     <span id="capitalProgressLabel">— days remaining</span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill progress-fill-gold" id="capitalProgressFill" style="width: 0%"></div>
+                <div class="progress-track">
+                    <div class="progress-fill progress-fill-gold" id="capitalProgressFill" style="width:0%"></div>
                 </div>
             </div>
-            <button id="withdrawCapitalBtn" class="btn btn-locked" disabled>
-                Withdraw via Active Packages ↓
-            </button>
+            <button id="withdrawCapitalBtn" class="btn btn-locked" disabled>Withdraw via Active Packages ↓</button>
         </div>
 
-        <!-- Active Packages Card -->
+        <!-- Active Packages -->
         <div class="card">
-            <div class="card-title">Active Packages</div>
+            <div class="card-title"><div class="card-title-dot dot-blue"></div>Active Packages</div>
             <div id="packageContainer">
                 <div class="empty-state">
                     <div class="empty-icon">📦</div>
@@ -740,35 +911,40 @@
             </div>
         </div>
 
-        <!-- Daily Task Card -->
+        <!-- Daily Task -->
         <div class="card">
-            <div class="card-title">Today's Task</div>
+            <div class="card-title"><div class="card-title-dot dot-green"></div>Today's Task</div>
             <div id="adSection">
                 <div class="no-post">
                     <div class="no-post-icon">📋</div>
-                    <div>Loading today's task...</div>
+                    <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.5px;">Loading today's task...</div>
                 </div>
             </div>
             <div id="taskPackageList" class="task-pkg-list"></div>
         </div>
 
-        <!-- Activate Package Card -->
-        <div class="card">
-            <div class="card-title">Activate Package</div>
-            <p style="font-size: 13px; color: var(--muted); margin-bottom: 18px;">Enter your coupon code to activate a package and start earning.</p>
-            <div class="form-group">
-                <label class="form-label">Coupon Code</label>
-                <input type="text" id="couponCode" class="classy-input" placeholder="Enter coupon code e.g. FP-XXXXX" style="text-transform: uppercase;">
-            </div>
-            <button class="btn btn-green" onclick="handleActivation()">
-                Activate Package
-            </button>
+        <!-- Divider -->
+        <div class="section-divider">
+            <div class="section-divider-line"></div>
+            <div class="section-divider-text">Account Settings</div>
+            <div class="section-divider-line"></div>
         </div>
 
-        <!-- Bank Settings Card -->
+        <!-- Activate Package -->
         <div class="card">
-            <div class="card-title">Bank Details</div>
-            <p style="font-size: 13px; color: var(--muted); margin-bottom: 18px;">Your withdrawal payments will be sent to this account.</p>
+            <div class="card-title"><div class="card-title-dot dot-green"></div>Activate Package</div>
+            <p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:18px;line-height:1.7;letter-spacing:0.5px;">Enter your coupon code to activate a package and start earning.</p>
+            <div class="form-group">
+                <label class="form-label">Coupon Code</label>
+                <input type="text" id="couponCode" class="classy-input" placeholder="FP-XXXXX" style="text-transform:uppercase;font-family:'Space Mono',monospace;letter-spacing:2px;">
+            </div>
+            <button class="btn btn-green" onclick="handleActivation()">Activate Package</button>
+        </div>
+
+        <!-- Bank Details -->
+        <div class="card">
+            <div class="card-title"><div class="card-title-dot dot-blue"></div>Bank Details</div>
+            <p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:18px;line-height:1.7;letter-spacing:0.5px;">Withdrawal payments will be sent to this account.</p>
             <div class="form-group">
                 <label class="form-label">Bank Name</label>
                 <input type="text" id="bankName" class="classy-input" placeholder="e.g. First Bank">
@@ -781,41 +957,37 @@
                 <label class="form-label">Account Name</label>
                 <input type="text" id="accountName" class="classy-input" placeholder="Full name on account">
             </div>
-            <button class="btn btn-green" onclick="saveBankDetails()">
-                Save Bank Details
-            </button>
+            <button class="btn btn-green" onclick="saveBankDetails()">Save Bank Details</button>
         </div>
 
-        <!-- Change Password (Collapsible) -->
+        <!-- Change Password -->
         <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="toggleChangePassword()">
-                <div class="card-title" style="margin-bottom:0;">Change Password</div>
-                <span id="changePasswordArrow" style="color:var(--muted); font-size:18px; transition: transform 0.3s;">▼</span>
+            <div class="collapsible-header" onclick="toggleChangePassword()">
+                <div class="card-title" style="margin-bottom:0;"><div class="card-title-dot dot-blue"></div>Change Password</div>
+                <div class="collapse-arrow" id="changePasswordArrow">▼</div>
             </div>
-            <div id="changePasswordForm" style="display:none; margin-top:18px;">
-                <p style="font-size: 13px; color: var(--muted); margin-bottom: 18px;">Update your password regularly to keep your account secure.</p>
+            <div id="changePasswordForm" style="display:none;margin-top:20px;">
+                <p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:18px;line-height:1.7;letter-spacing:0.5px;">Update your password regularly to keep your account secure.</p>
                 <div class="form-group">
                     <label class="form-label">Current Password</label>
                     <input type="password" id="currentPassword" class="classy-input" placeholder="Enter current password">
                 </div>
                 <div class="form-group">
                     <label class="form-label">New Password</label>
-                    <input type="password" id="newPassword" class="classy-input" placeholder="Enter new password (min 6 characters)">
+                    <input type="password" id="newPassword" class="classy-input" placeholder="Min. 6 characters">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Confirm New Password</label>
                     <input type="password" id="confirmPassword" class="classy-input" placeholder="Re-enter new password">
                 </div>
-                <button class="btn btn-green" onclick="changePassword()">
-                    Update Password
-                </button>
+                <button class="btn btn-green" onclick="changePassword()">Update Password</button>
             </div>
         </div>
 
         <!-- Transaction History -->
         <div class="card col-full">
-            <div class="card-title">Withdrawal History</div>
-            <div style="overflow-x: auto; margin-top: 14px;">
+            <div class="card-title"><div class="card-title-dot dot-gold"></div>Withdrawal History</div>
+            <div style="overflow-x:auto;margin-top:8px;">
                 <table class="history-table">
                     <thead>
                         <tr>
@@ -827,9 +999,7 @@
                     </thead>
                     <tbody id="withdrawalHistoryBody">
                         <tr>
-                            <td colspan="4" style="text-align: center; color: var(--muted); padding: 30px;">
-                                No withdrawal history yet.
-                            </td>
+                            <td colspan="4" style="text-align:center;color:var(--muted);padding:30px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;">No withdrawal history yet.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -838,44 +1008,37 @@
 
         <!-- Vendors + Support -->
         <div class="card col-full">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 200px;">
-                    <div class="card-title">Verified Coupon Vendors</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:200px;">
+                    <div class="card-title"><div class="card-title-dot dot-green"></div>Verified Coupon Vendors</div>
                     <div id="vendorList">
-                        <p style="font-size: 13px; color: var(--muted);">Loading vendors...</p>
+                        <p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;">Loading vendors...</p>
                     </div>
                 </div>
-                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
-                    <div class="card-title">Need Help?</div>
-                    <a href="https://wa.me/2349096503792" target="_blank" class="support-btn">
-                        💬 Contact Support
-                    </a>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;">
+                    <div class="card-title"><div class="card-title-dot dot-green"></div>Need Help?</div>
+                    <a href="https://wa.me/2349096503792" target="_blank" class="support-btn">💬 Contact Support</a>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <!-- Footer -->
     <footer class="dashboard-footer">
         <div class="footer-brand">FLUX<span>PAY</span></div>
         <div class="footer-copy">&copy; 2026 FluxPay. All Rights Reserved.</div>
     </footer>
 
     <script>
-        // Auth guard
         if (!localStorage.getItem('token')) window.location.href = '/login';
 
         const token = localStorage.getItem('token');
         const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
 
-        // Store today's post ID globally for task completion
         let todayPostId = null;
         let activePackagesData = [];
-        // Tracks which packages the user has clicked "Share" for this session
         const sharedPackages = new Set();
 
-        // ── TOAST ──
         function showToast(message, type = 'info') {
             const icons = { success: '✓', error: '✕', info: 'ℹ' };
             const container = document.getElementById('toastContainer');
@@ -887,61 +1050,54 @@
             setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 4000);
         }
 
-        // ── FETCH DASHBOARD DATA ──
         async function fetchDashboardData() {
             try {
                 const res = await fetch('/api/dashboard', { headers });
                 if (res.status === 401) { logout(); return; }
                 const data = await res.json();
-
                 if (!res.ok) return;
 
-                // User info
                 document.getElementById('userNameDisplay').textContent = data.user.username;
                 document.getElementById('balance').textContent = (data.user.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 document.getElementById('lockedCapital').textContent = (data.user.lockedCapital || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-                // Bank details prefill
                 if (data.user.bankDetails) {
                     document.getElementById('bankName').value = data.user.bankDetails.bankName || '';
                     document.getElementById('accountNumber').value = data.user.bankDetails.accountNumber || '';
                     document.getElementById('accountName').value = data.user.bankDetails.accountName || '';
                 }
 
-                // Announcements
                 if (data.announcements && data.announcements.length > 0) {
                     document.getElementById('announceText').textContent =
                         data.announcements.map(a => `📢 ${a.title}: ${a.message}`).join('   |   ');
                 }
 
-                // Today's sponsored post
                 todayPostId = null;
                 window._todayPost = null;
                 if (data.todayPost) {
                     todayPostId = data.todayPost._id;
                     window._todayPost = data.todayPost;
                     document.getElementById('adSection').innerHTML = `
-                        <div style="margin-bottom: 10px;">
-                            <div style="font-size: 14px; font-weight: 600; margin-bottom: 6px;">${data.todayPost.title}</div>
-                            <div style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">${data.todayPost.content}</div>
+                        <div style="margin-bottom:10px;">
+                            <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;">${data.todayPost.title}</div>
+                            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:12px;line-height:1.7;letter-spacing:0.5px;">${data.todayPost.content}</div>
                         </div>
                         ${data.todayPost.mediaUrl ? `
                         <div class="ad-container">
                             <img src="${data.todayPost.mediaUrl}" alt="Sponsored Post" onerror="this.parentElement.style.display='none'">
                             <div class="ad-badge">SPONSORED</div>
                         </div>` : ''}
-                        <div style="font-size: 11px; color: var(--muted);">Platform: <strong style="color: var(--text);">${data.todayPost.platform.toUpperCase()}</strong></div>
+                        <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;">Platform: <strong style="color:var(--text);">${data.todayPost.platform.toUpperCase()}</strong></div>
                     `;
                 } else {
                     document.getElementById('adSection').innerHTML = `
                         <div class="no-post">
                             <div class="no-post-icon">📋</div>
-                            <div>No task posted for today yet. Check back later.</div>
+                            <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.5px;">No task posted for today yet. Check back later.</div>
                         </div>
                     `;
                 }
 
-                // Active packages
                 activePackagesData = data.user.activePackages || [];
                 window._lastTaskStatuses = data.taskStatuses || {};
                 renderPackages(activePackagesData, data.taskStatuses || {});
@@ -952,7 +1108,6 @@
             }
         }
 
-        // ── RENDER PACKAGES ──
         function renderPackages(packages, taskStatuses) {
             const container = document.getElementById('packageContainer');
             const taskList = document.getElementById('taskPackageList');
@@ -968,7 +1123,6 @@
                 return;
             }
 
-            // Packages list — per-package withdraw buttons
             container.innerHTML = packages.map(pkg => {
                 const days = pkg.daysCompleted || 0;
                 const tasks = pkg.tasksCompleted || 0;
@@ -976,17 +1130,15 @@
                 const pkgName = pkg.packageId?.name || 'Package';
                 const capital = (pkg.capitalAmount || 0).toLocaleString();
 
-                // Per-package ROI button — unlocks based on DAYS not tasks
                 let roiBtn = '';
                 if (days >= 31 && !pkg.roiWithdrawn) {
                     roiBtn = `<button class="btn btn-green" style="margin-top:10px;" onclick="withdrawProfit('${pkg._id}')">Withdraw ROI ₦${(pkg.roiAccrued||0).toLocaleString()}</button>`;
                 } else if (pkg.roiWithdrawn) {
-                    roiBtn = `<div style="font-size:11px; color:var(--muted); margin-top:8px;">⏳ ROI withdrawal pending payment</div>`;
+                    roiBtn = `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:0.5px;">⏳ ROI withdrawal pending payment</div>`;
                 } else {
-                    roiBtn = `<div style="font-size:11px; color:var(--muted); margin-top:8px;">📅 ${days}/31 days — ROI unlocks on day 31</div>`;
+                    roiBtn = `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:0.5px;">📅 ${days}/31 days — ROI unlocks on day 31</div>`;
                 }
 
-                // Per-package Capital button
                 let capitalBtn = '';
                 const now = new Date();
                 const unlockDate = new Date(pkg.capitalUnlockDate);
@@ -995,19 +1147,19 @@
                 if (daysRemaining <= 0 && !pkg.capitalWithdrawn) {
                     capitalBtn = `<button class="btn btn-gold" style="margin-top:6px;" onclick="withdrawCapital('${pkg._id}')">Withdraw Capital ₦${capital}</button>`;
                 } else if (pkg.capitalWithdrawn) {
-                    capitalBtn = `<div style="font-size:11px; color:var(--muted); margin-top:6px;">⏳ Capital withdrawal pending payment</div>`;
+                    capitalBtn = `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:0.5px;">⏳ Capital withdrawal pending payment</div>`;
                 } else {
-                    capitalBtn = `<div style="font-size:11px; color:var(--muted); margin-top:6px;">🔒 Capital unlocks in ${daysRemaining} days</div>`;
+                    capitalBtn = `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:0.5px;">🔒 Capital unlocks in ${daysRemaining} days</div>`;
                 }
 
                 return `
-                <div class="package-item" style="flex-direction:column; align-items:flex-start;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                <div class="package-item">
+                    <div class="pkg-header">
                         <div class="pkg-left">
                             <div class="pkg-icon">${pkgName.charAt(0).toUpperCase()}</div>
                             <div>
                                 <div class="pkg-name">${pkgName}</div>
-                                <div class="pkg-sub">₦${capital} — 📅 ${days}/31 days &nbsp;|&nbsp; ✅ ${tasks} tasks done</div>
+                                <div class="pkg-sub">₦${capital} &nbsp;·&nbsp; 📅 ${days}/31 days &nbsp;·&nbsp; ✅ ${tasks} tasks</div>
                             </div>
                         </div>
                         <div class="pkg-badge">${dayPct}%</div>
@@ -1017,18 +1169,15 @@
                 </div>`;
             }).join('');
 
-            // Update global progress bar using best package (most tasks)
             const bestPkg = packages.reduce((a, b) => (a.tasksCompleted > b.tasksCompleted ? a : b));
             updateWithdrawalButtons(bestPkg);
 
-            // Task completion buttons — always show, regardless of sponsored post
             taskList.innerHTML = packages.map(pkg => {
                 const isDone = taskStatuses[pkg._id] === true;
                 const hasShared = sharedPackages.has(pkg._id);
                 const pkgName = pkg.packageId?.name || 'Package';
                 const post = window._todayPost;
 
-                // Build share button only if post exists
                 let actionBtn;
                 if (isDone) {
                     actionBtn = `<span class="task-done">✓ Done today</span>`;
@@ -1043,12 +1192,11 @@
                     };
                     const platform = post.platform?.toLowerCase() || 'whatsapp';
                     const shareLink = platformLinks[platform] || `https://wa.me/?text=${shareUrl}`;
-                    actionBtn = `<button class="task-btn task-btn-share" onclick="handleShare('${pkg._id}', '${shareLink}')">📤 Share & Earn</button>`;
+                    actionBtn = `<button class="task-btn-share" onclick="handleShare('${pkg._id}', '${shareLink}')">📤 Share & Earn</button>`;
                 } else if (post && hasShared) {
-                    actionBtn = `<button class="task-btn task-btn-complete" onclick="completeTask('${pkg._id}')">✓ Mark Complete</button>`;
+                    actionBtn = `<button class="task-btn-complete" onclick="completeTask('${pkg._id}')">✓ Mark Complete</button>`;
                 } else {
-                    // No post today — no button shown, day advances automatically at midnight
-                    actionBtn = `<div style="font-size:12px; color:var(--muted); padding:8px 0;">📅 No task today — your day counter advances automatically at midnight.</div>`;
+                    actionBtn = `<div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);padding:8px 0;letter-spacing:0.5px;">📅 No task today — day counter advances at midnight.</div>`;
                 }
 
                 return `
@@ -1059,128 +1207,74 @@
             }).join('');
         }
 
-        // ── UPDATE WITHDRAWAL BUTTONS ──
         function updateWithdrawalButtons(pkg) {
-            // Update progress bars on the top cards using the most progressed package
-            const tasks = pkg.tasksCompleted || 0;
-
             const days = pkg.daysCompleted || 0;
             document.getElementById('taskProgressLabel').textContent = `${days} / 31 days`;
             document.getElementById('taskProgressFill').style.width = `${Math.min((days / 31) * 100, 100)}%`;
 
-            // Capital lock progress
             const now = new Date();
             const unlockDate = new Date(pkg.capitalUnlockDate);
             const daysRemaining = Math.max(0, Math.ceil((unlockDate - now) / (1000 * 60 * 60 * 24)));
-            const totalDays = 120;
+            const totalDays = 150;
             const daysPassed = totalDays - daysRemaining;
             const capitalPct = Math.min((daysPassed / totalDays) * 100, 100);
 
             document.getElementById('capitalProgressLabel').textContent = daysRemaining > 0 ? `${daysRemaining} days remaining` : 'Matured — Withdraw below';
             document.getElementById('capitalProgressFill').style.width = `${capitalPct}%`;
 
-            // Update the info buttons text
             const pBtn = document.getElementById('withdrawProfitBtn');
             const cBtn = document.getElementById('withdrawCapitalBtn');
             if (pBtn) pBtn.textContent = days >= 31 ? 'ROI Ready — Withdraw via Active Packages ↓' : `${days}/31 Days — Withdraw via Active Packages ↓`;
             if (cBtn) cBtn.textContent = daysRemaining <= 0 ? 'Capital Matured — Withdraw via Active Packages ↓' : `Locked ${daysRemaining} Days — Withdraw via Active Packages ↓`;
         }
 
-        // ── HANDLE SHARE ──
         function handleShare(userPackageId, shareLink) {
-            // Open the share link
             window.open(shareLink, '_blank');
-            // Mark this package as shared
             sharedPackages.add(userPackageId);
-            // Re-render task buttons to show "Mark Complete"
             renderPackages(activePackagesData, window._lastTaskStatuses || {});
             showToast('Post shared! Now click Mark Complete.', 'success');
         }
 
-        // ── COMPLETE TASK ──
         async function completeTask(userPackageId) {
             try {
-                const res = await fetch('/api/dashboard/complete-task', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ userPackageId })  // no sponsoredPostId needed — backend finds it
-                });
-
+                const res = await fetch('/api/dashboard/complete-task', { method: 'POST', headers, body: JSON.stringify({ userPackageId }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    // Remove from shared set so next day starts fresh
-                    sharedPackages.delete(userPackageId);
-                    fetchDashboardData();
-                }
-            } catch (err) {
-                showToast('Error completing task. Try again.', 'error');
-            }
+                if (res.ok) { sharedPackages.delete(userPackageId); fetchDashboardData(); }
+            } catch (err) { showToast('Error completing task. Try again.', 'error'); }
         }
 
-        // ── ACTIVATE PACKAGE ──
         async function handleActivation() {
             const code = document.getElementById('couponCode').value.trim().toUpperCase();
             if (!code) { showToast('Please enter a coupon code', 'error'); return; }
-
             try {
-                const res = await fetch('/api/dashboard/activate', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ code })
-                });
-
+                const res = await fetch('/api/dashboard/activate', { method: 'POST', headers, body: JSON.stringify({ code }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    document.getElementById('couponCode').value = '';
-                    fetchDashboardData();
-                }
-            } catch (err) {
-                showToast('Activation failed. Please try again.', 'error');
-            }
+                if (res.ok) { document.getElementById('couponCode').value = ''; fetchDashboardData(); }
+            } catch (err) { showToast('Activation failed. Please try again.', 'error'); }
         }
 
-        // ── WITHDRAW ROI ──
         async function withdrawProfit(userPackageId) {
             if (!userPackageId) { showToast('Package ID missing.', 'error'); return; }
-
             try {
-                const res = await fetch('/api/dashboard/withdraw-profit', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ userPackageId })
-                });
-
+                const res = await fetch('/api/dashboard/withdraw-profit', { method: 'POST', headers, body: JSON.stringify({ userPackageId }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) fetchDashboardData();
-            } catch (err) {
-                showToast('Withdrawal request failed.', 'error');
-            }
+            } catch (err) { showToast('Withdrawal request failed.', 'error'); }
         }
 
-        // ── WITHDRAW CAPITAL ──
         async function withdrawCapital(userPackageId) {
             if (!userPackageId) { showToast('Package ID missing.', 'error'); return; }
-
             try {
-                const res = await fetch('/api/dashboard/withdraw-capital', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ userPackageId })
-                });
-
+                const res = await fetch('/api/dashboard/withdraw-capital', { method: 'POST', headers, body: JSON.stringify({ userPackageId }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) fetchDashboardData();
-            } catch (err) {
-                showToast('Withdrawal request failed.', 'error');
-            }
+            } catch (err) { showToast('Withdrawal request failed.', 'error'); }
         }
 
-        // ── SAVE BANK DETAILS ──
-        // ── CHANGE PASSWORD TOGGLE ──
         function toggleChangePassword() {
             const form = document.getElementById('changePasswordForm');
             const arrow = document.getElementById('changePasswordArrow');
@@ -1189,28 +1283,15 @@
             arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
         }
 
-        // ── CHANGE PASSWORD ──
         async function changePassword() {
             const currentPassword = document.getElementById('currentPassword').value.trim();
             const newPassword = document.getElementById('newPassword').value.trim();
             const confirmPassword = document.getElementById('confirmPassword').value.trim();
-
-            if (!currentPassword || !newPassword || !confirmPassword) {
-                showToast('All password fields are required', 'error'); return;
-            }
-            if (newPassword.length < 6) {
-                showToast('New password must be at least 6 characters', 'error'); return;
-            }
-            if (newPassword !== confirmPassword) {
-                showToast('New passwords do not match', 'error'); return;
-            }
-
+            if (!currentPassword || !newPassword || !confirmPassword) { showToast('All password fields are required', 'error'); return; }
+            if (newPassword.length < 6) { showToast('New password must be at least 6 characters', 'error'); return; }
+            if (newPassword !== confirmPassword) { showToast('New passwords do not match', 'error'); return; }
             try {
-                const res = await fetch('/api/auth/change-password', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ currentPassword, newPassword })
-                });
+                const res = await fetch('/api/auth/change-password', { method: 'POST', headers, body: JSON.stringify({ currentPassword, newPassword }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) {
@@ -1218,95 +1299,62 @@
                     document.getElementById('newPassword').value = '';
                     document.getElementById('confirmPassword').value = '';
                 }
-            } catch (err) {
-                showToast('Error updating password', 'error');
-            }
+            } catch (err) { showToast('Error updating password', 'error'); }
         }
 
         async function saveBankDetails() {
             const bankName = document.getElementById('bankName').value.trim();
             const accountNumber = document.getElementById('accountNumber').value.trim();
             const accountName = document.getElementById('accountName').value.trim();
-
-            if (!bankName || !accountNumber || !accountName) {
-                showToast('All bank detail fields are required', 'error');
-                return;
-            }
-
+            if (!bankName || !accountNumber || !accountName) { showToast('All bank detail fields are required', 'error'); return; }
             try {
-                const res = await fetch('/api/dashboard/update-bank', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ bankName, accountNumber, accountName })
-                });
-
+                const res = await fetch('/api/dashboard/update-bank', { method: 'POST', headers, body: JSON.stringify({ bankName, accountNumber, accountName }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-            } catch (err) {
-                showToast('Error saving bank details.', 'error');
-            }
+            } catch (err) { showToast('Error saving bank details.', 'error'); }
         }
 
-        // ── LOAD WITHDRAWAL HISTORY ──
         async function loadWithdrawalHistory() {
             try {
                 const res = await fetch('/api/dashboard/withdrawals', { headers });
                 const data = await res.json();
-
                 if (!res.ok || !data.length) return;
-
                 document.getElementById('withdrawalHistoryBody').innerHTML = data.map(w => `
                     <tr>
-                        <td>${new Date(w.createdAt).toLocaleDateString()}</td>
-                        <td>${w.type}</td>
-                        <td style="color: var(--primary-green); font-weight: 600;">₦${(w.amount || 0).toLocaleString()}</td>
+                        <td style="font-family:'Space Mono',monospace;font-size:11px;">${new Date(w.createdAt).toLocaleDateString()}</td>
+                        <td style="font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);">${w.type}</td>
+                        <td style="color:var(--green);font-weight:700;font-family:'Syne',sans-serif;">₦${(w.amount || 0).toLocaleString()}</td>
                         <td><span class="status-pill status-${w.status}">${w.status.toUpperCase()}</span></td>
                     </tr>
                 `).join('');
-            } catch (err) {
-                console.error('Error loading withdrawal history:', err);
-            }
+            } catch (err) { console.error('Error loading withdrawal history:', err); }
         }
 
-        // ── LOAD VENDORS ──
         async function loadVendors() {
             try {
                 const res = await fetch('/api/dashboard/vendors', { headers });
                 const vendors = await res.json();
-
                 if (!res.ok || !vendors.length) {
-                    document.getElementById('vendorList').innerHTML = `<p style="font-size: 13px; color: var(--muted);">No vendors available at this time.</p>`;
+                    document.getElementById('vendorList').innerHTML = `<p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.5px;">No vendors available at this time.</p>`;
                     return;
                 }
-
                 document.getElementById('vendorList').innerHTML = vendors.map(v => `
-                    <div class="vendor-item" style="cursor:pointer;" onclick="window.open('https://wa.me/${v.whatsappNumber ? v.whatsappNumber.replace(/[^0-9]/g,'') : ''}', '_blank')">
+                    <div class="vendor-item" onclick="window.open('https://wa.me/${v.whatsappNumber ? v.whatsappNumber.replace(/[^0-9]/g,'') : ''}', '_blank')">
                         <div>
                             <div class="vendor-name">${v.username}</div>
-                            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Tap to request coupon code</div>
+                            <div class="vendor-sub">Tap to request coupon code</div>
                         </div>
-                        <a href="https://wa.me/${v.whatsappNumber ? v.whatsappNumber.replace(/[^0-9]/g,'') : ''}" target="_blank" class="vendor-link" onclick="event.stopPropagation()">
-                            💬 WhatsApp →
-                        </a>
+                        <a href="https://wa.me/${v.whatsappNumber ? v.whatsappNumber.replace(/[^0-9]/g,'') : ''}" target="_blank" class="vendor-link" onclick="event.stopPropagation()">💬 WhatsApp</a>
                     </div>
                 `).join('');
             } catch (err) {
-                document.getElementById('vendorList').innerHTML = `<p style="font-size: 13px; color: var(--muted);">Could not load vendors.</p>`;
+                document.getElementById('vendorList').innerHTML = `<p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);">Could not load vendors.</p>`;
             }
         }
 
-        // ── LOGOUT ──
-        function logout() {
-            localStorage.clear();
-            window.location.href = '/login';
-        }
+        function logout() { localStorage.clear(); window.location.href = '/login'; }
 
-        // ── INIT ──
-        window.onload = () => {
-            fetchDashboardData();
-            loadWithdrawalHistory();
-            loadVendors();
-        };
+        window.onload = () => { fetchDashboardData(); loadWithdrawalHistory(); loadVendors(); };
     </script>
 </body>
 </html>
