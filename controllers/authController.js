@@ -5,18 +5,15 @@ const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 
 // --- HELPER: CREATE TRANSPORTER FRESH EACH TIME ---
-// Defined as a function so it always picks up the latest .env values
 function createTransporter() {
     return nodemailer.createTransport({
-        service: 'gmail',
+        host: 'smtp-relay.brevo.com',
+        port: 587,
+        secure: false,
         auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-        },
-        pool: true,
-        rateLimit: true,
-        maxConnections: 5,
-        maxMessages: 10
+            user: process.env.BREVO_USER,
+            pass: process.env.BREVO_PASS
+        }
     });
 }
 
@@ -122,7 +119,7 @@ exports.register = async (req, res) => {
                                 <li>Activate a package using your coupon code</li>
                                 <li>Complete daily sponsored tasks to earn ROI</li>
                                 <li>Withdraw your earnings after 31 days</li>
-                                <li>Get your capital back after 4 months</li>
+                                <li>Get your capital back after 5 months</li>
                             </ul>
                         </div>
                         <p style="color: #ccc;">If you have any questions, simply reply to this email and we will be happy to help.</p>
