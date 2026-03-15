@@ -2,15 +2,18 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const SibApiV3Sdk = require('@getbrevo/brevo');
+const Brevo = require('@getbrevo/brevo');
 
 // --- HELPER: SEND EMAIL VIA BREVO HTTP API ---
 async function sendEmail({ to, subject, html, fromName = 'FluxPay' }) {
     try {
-        const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
-        apiInstance.authentications['api-key'].apiKey = process.env.BREVO_API_KEY;
+        let defaultClient = Brevo.ApiClient.instance;
+        let apiKey = defaultClient.authentications['api-key'];
+        apiKey.apiKey = process.env.BREVO_API_KEY;
 
-        const sendSmtpEmail = new SibApiV3Sdk.SendSmtpEmail();
+        let apiInstance = new Brevo.TransactionalEmailsApi();
+        let sendSmtpEmail = new Brevo.SendSmtpEmail();
+
         sendSmtpEmail.to = [{ email: to }];
         sendSmtpEmail.sender = { name: fromName, email: process.env.EMAIL_USER };
         sendSmtpEmail.subject = subject;
@@ -156,12 +159,10 @@ exports.forgotPassword = async (req, res) => {
             email: { $regex: new RegExp("^" + email.toLowerCase().trim() + "$", "i") } 
         });
 
-        // Return same message whether email exists or not (security best practice)
         if (!user) {
             return res.json({ message: "If this email exists, a temporary password has been sent" });
         }
 
-        // Generate 8-character temp password
         const tempPassword = crypto.randomBytes(4).toString('hex'); 
         
         const salt = await bcrypt.genSalt(10);
