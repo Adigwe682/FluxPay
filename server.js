@@ -4,7 +4,8 @@ const dotenv = require('dotenv');
 const path = require('path');
 const { startCronJobs } = require('./cronJobs');
 
-
+// Load environment variables
+dotenv.config();
 
 const app = express();
 
@@ -64,6 +65,6 @@ app.use((req, res) => {
 
 // ── START SERVER ──
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`🚀 FluxPay Server running at http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 FluxPay Server running on port ${PORT}`);
 });
