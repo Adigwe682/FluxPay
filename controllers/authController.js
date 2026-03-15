@@ -2,28 +2,30 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const Brevo = require('@getbrevo/brevo');
 
-// --- HELPER: SEND EMAIL VIA BREVO HTTP API ---
+// --- HELPER: SEND EMAIL VIA BREVO HTTP API (plain fetch) ---
 async function sendEmail({ to, subject, html, fromName = 'FluxPay' }) {
-    try {
-        let defaultClient = Brevo.ApiClient.instance;
-        let apiKey = defaultClient.authentications['api-key'];
-        apiKey.apiKey = process.env.BREVO_API_KEY;
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'api-key': process.env.BREVO_API_KEY
+        },
+        body: JSON.stringify({
+            sender: { name: fromName, email: process.env.EMAIL_USER },
+            to: [{ email: to }],
+            subject: subject,
+            htmlContent: html
+        })
+    });
 
-        let apiInstance = new Brevo.TransactionalEmailsApi();
-        let sendSmtpEmail = new Brevo.SendSmtpEmail();
-
-        sendSmtpEmail.to = [{ email: to }];
-        sendSmtpEmail.sender = { name: fromName, email: process.env.EMAIL_USER };
-        sendSmtpEmail.subject = subject;
-        sendSmtpEmail.htmlContent = html;
-
-        await apiInstance.sendTransacEmail(sendSmtpEmail);
-    } catch (err) {
-        console.error('[BREVO EMAIL ERROR]', err.message);
-        throw err;
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Brevo API error');
     }
+
+    return response.json();
 }
 
 // --- LOGIN LOGIC ---
