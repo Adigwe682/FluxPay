@@ -4,8 +4,7 @@ const dotenv = require('dotenv');
 const path = require('path');
 const { startCronJobs } = require('./cronJobs');
 
-// Load environment variables
-dotenv.config();
+
 
 const app = express();
 
