@@ -1,20 +1,26 @@
 const User = require('../models/User'); 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const nodemailer = require('nodemailer');
 const crypto = require('crypto');
+const SibApiV3Sdk = require('@getbrevo/brevo');
 
-// --- HELPER: CREATE TRANSPORTER FRESH EACH TIME ---
-function createTransporter() {
-    return nodemailer.createTransport({
-        host: 'smtp-relay.brevo.com',
-        port: 465,
-        secure: true,
-        auth: {
-            user: process.env.BREVO_USER,
-            pass: process.env.BREVO_PASS
-        }
-    });
+// --- HELPER: SEND EMAIL VIA BREVO HTTP API ---
+async function sendEmail({ to, subject, html, fromName = 'FluxPay' }) {
+    try {
+        const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
+        apiInstance.authentications['api-key'].apiKey = process.env.BREVO_API_KEY;
+
+        const sendSmtpEmail = new SibApiV3Sdk.SendSmtpEmail();
+        sendSmtpEmail.to = [{ email: to }];
+        sendSmtpEmail.sender = { name: fromName, email: process.env.EMAIL_USER };
+        sendSmtpEmail.subject = subject;
+        sendSmtpEmail.htmlContent = html;
+
+        await apiInstance.sendTransacEmail(sendSmtpEmail);
+    } catch (err) {
+        console.error('[BREVO EMAIL ERROR]', err.message);
+        throw err;
+    }
 }
 
 // --- LOGIN LOGIC ---
@@ -97,15 +103,10 @@ exports.register = async (req, res) => {
 
         // Send welcome email
         try {
-            await createTransporter().sendMail({
-                from: `"FluxPay" <${process.env.EMAIL_USER}>`,
+            await sendEmail({
                 to: newUser.email,
-                replyTo: process.env.EMAIL_USER,
-                headers: {
-                    'X-Priority': '3',
-                    'X-Mailer': 'FluxPay Mailer'
-                },
                 subject: 'Welcome to FluxPay!',
+                fromName: 'FluxPay',
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; background: #0d1417; color: #ffffff;">
                         <div style="text-align: center; margin-bottom: 30px;">
@@ -167,31 +168,29 @@ exports.forgotPassword = async (req, res) => {
         user.password = await bcrypt.hash(tempPassword, salt);
         await user.save();
 
-        const mailOptions = {
-            from: `"FluxPay Support" <${process.env.EMAIL_USER}>`,
-            to: user.email,
-            replyTo: process.env.EMAIL_USER,
-            headers: {
-                'X-Priority': '3',
-                'X-Mailer': 'FluxPay Mailer'
-            },
-            subject: 'Your FluxPay Temporary Password',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
-                    <h2 style="color: #00d094; text-align: center;">FLUXPAY</h2>
-                    <p>Hello <strong>${user.username}</strong>,</p>
-                    <p>You requested a password reset. Here is your temporary password:</p>
-                    <div style="background: #f4f4f4; padding: 15px; font-size: 24px; text-align: center; letter-spacing: 4px; font-weight: bold; color: #333; margin: 20px 0;">
-                        ${tempPassword}
+        try {
+            await sendEmail({
+                to: user.email,
+                subject: 'Your FluxPay Temporary Password',
+                fromName: 'FluxPay Support',
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
+                        <h2 style="color: #00d094; text-align: center;">FLUXPAY</h2>
+                        <p>Hello <strong>${user.username}</strong>,</p>
+                        <p>You requested a password reset. Here is your temporary password:</p>
+                        <div style="background: #f4f4f4; padding: 15px; font-size: 24px; text-align: center; letter-spacing: 4px; font-weight: bold; color: #333; margin: 20px 0;">
+                            ${tempPassword}
+                        </div>
+                        <p><strong>Note:</strong> Log in with this password and change it immediately in your Profile Settings for security.</p>
+                        <hr style="border: none; border-top: 1px solid #eee;">
+                        <p style="color: #888; font-size: 12px; text-align: center;">If you did not request this, please ignore this email.</p>
                     </div>
-                    <p><strong>Note:</strong> Log in with this password and change it immediately in your Profile Settings for security.</p>
-                    <hr style="border: none; border-top: 1px solid #eee;">
-                    <p style="color: #888; font-size: 12px; text-align: center;">If you did not request this, please ignore this email.</p>
-                </div>
-            `
-        };
+                `
+            });
+        } catch (emailErr) {
+            console.error('[FORGOT PASSWORD EMAIL ERROR]', emailErr.message);
+        }
 
-        await createTransporter().sendMail(mailOptions);
         res.json({ message: "If this email exists, a temporary password has been sent" });
 
     } catch (err) {
