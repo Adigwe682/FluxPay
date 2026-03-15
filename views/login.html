@@ -437,8 +437,9 @@
 
                 <div class="form-group">
                     <label class="form-label" for="loginPassword">Password</label>
-                    <div class="input-wrap">
-                        <input type="password" id="loginPassword" class="classy-input" placeholder="••••••••" required autocomplete="current-password">
+                    <div class="input-wrap" style="position:relative;">
+                        <input type="password" id="loginPassword" class="classy-input" placeholder="••••••••" required autocomplete="current-password" style="padding-right:48px;">
+                        <button type="button" onclick="togglePassword('loginPassword', this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.3);font-size:16px;line-height:1;">👁</button>
                     </div>
                     <div class="forgot-row">
                         <button type="button" onclick="handleForgotPassword()" class="forgot-link">Forgot Password?</button>
@@ -450,7 +451,7 @@
 
             <div class="stats-bar">
                 <div class="stat-item">
-                    <div class="stat-value">20%</div>
+                    <div class="stat-value">30%</div>
                     <div class="stat-label">ROI</div>
                 </div>
                 <div class="stat-item">
@@ -531,6 +532,17 @@
                 btn.disabled = false;
             }
         });
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.style.color = 'var(--green)';
+            } else {
+                input.type = 'password';
+                btn.style.color = 'rgba(255,255,255,0.3)';
+            }
+        }
 
         async function handleForgotPassword() {
             const email = prompt("Enter your registered email address:");
