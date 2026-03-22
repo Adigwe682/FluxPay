@@ -47,5 +47,6 @@ router.delete('/sponsored-posts/:id', adminController.deletePost);
 router.get('/announcements', adminController.getAnnouncements);
 router.post('/announcements', adminController.createAnnouncement);
 router.delete('/announcements/:id', adminController.deleteAnnouncement);
+router.post('/send-reminders', adminAuth, adminController.sendReminderEmails);
 
 module.exports = router;

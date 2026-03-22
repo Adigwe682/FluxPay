@@ -69,7 +69,7 @@
             50% { opacity: 1; transform: scale(1.06); }
         }
 
-        /* ANNOUNCEMENT BAR */
+        /* ANNOUNCEMENT BAR — solid background so scrolling text doesn't bleed through */
         .announcement-bar {
             background: #060809;
             border-bottom: 1px solid rgba(0,232,150,0.1);
@@ -80,6 +80,7 @@
             position: sticky;
             top: 0;
             z-index: 1000;
+            isolation: isolate;
         }
 
         .announce-badge {
@@ -111,6 +112,7 @@
             overflow: hidden;
             height: 18px;
             position: relative;
+            background: #060809;
         }
 
         .announce-text span {
@@ -131,7 +133,7 @@
 
         /* NAVBAR */
         .navbar {
-            background: rgba(3,6,8,0.95);
+            background: rgba(3,6,8,0.98);
             border-bottom: 1px solid var(--border);
             padding: 14px 28px;
             display: flex;
@@ -197,6 +199,22 @@
         }
 
         .logout-btn:hover { background: rgba(255,68,68,0.15); }
+
+        /* Mobile welcome strip — shown only on mobile */
+        .mobile-welcome {
+            display: none;
+            background: rgba(0,232,150,0.05);
+            border-bottom: 1px solid rgba(0,232,150,0.1);
+            padding: 10px 16px;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 99;
+        }
+
+        .mobile-welcome strong { color: var(--green); font-weight: 700; }
 
         /* MAIN GRID */
         .dashboard-grid {
@@ -290,7 +308,6 @@
             margin-bottom: 18px;
         }
 
-        /* PROGRESS */
         .progress-wrap { margin: 14px 0; }
 
         .progress-label {
@@ -321,7 +338,6 @@
             background: linear-gradient(90deg, var(--gold), #ffe066);
         }
 
-        /* BUTTONS */
         .btn {
             border: none;
             border-radius: 12px;
@@ -336,17 +352,8 @@
             width: 100%;
         }
 
-        .btn-green {
-            background: var(--green);
-            color: #000;
-            box-shadow: 0 4px 16px rgba(0,232,150,0.15);
-        }
-
-        .btn-green:hover:not(:disabled) {
-            background: var(--green-bright);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(0,232,150,0.3);
-        }
+        .btn-green { background: var(--green); color: #000; box-shadow: 0 4px 16px rgba(0,232,150,0.15); }
+        .btn-green:hover:not(:disabled) { background: var(--green-bright); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,232,150,0.3); }
 
         .btn-locked {
             background: rgba(255,255,255,0.03);
@@ -356,29 +363,14 @@
             font-size: 11px;
         }
 
-        .btn-gold {
-            background: var(--gold);
-            color: #000;
-            box-shadow: 0 4px 16px rgba(245,197,24,0.15);
-        }
+        .btn-gold { background: var(--gold); color: #000; box-shadow: 0 4px 16px rgba(245,197,24,0.15); }
+        .btn-gold:hover:not(:disabled) { background: #ffe566; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,197,24,0.3); }
 
-        .btn-gold:hover:not(:disabled) {
-            background: #ffe566;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(245,197,24,0.3);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--green);
-            border: 1px solid var(--border-green);
-        }
-
+        .btn-outline { background: transparent; color: var(--green); border: 1px solid var(--border-green); }
         .btn-outline:hover { background: var(--green-dim); }
 
         .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-        /* PACKAGE ITEMS */
         .package-item {
             background: var(--card2);
             border: 1px solid var(--border);
@@ -415,12 +407,7 @@
             flex-shrink: 0;
         }
 
-        .pkg-name {
-            font-family: 'Syne', sans-serif;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text);
-        }
+        .pkg-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); }
 
         .pkg-sub {
             font-family: 'Space Mono', monospace;
@@ -442,7 +429,6 @@
             white-space: nowrap;
         }
 
-        /* AD CARD */
         .ad-container {
             border-radius: 12px;
             overflow: hidden;
@@ -472,21 +458,10 @@
             border: 1px solid rgba(255,255,255,0.1);
         }
 
-        .no-post {
-            text-align: center;
-            padding: 30px;
-            color: var(--muted);
-        }
-
+        .no-post { text-align: center; padding: 30px; color: var(--muted); }
         .no-post-icon { font-size: 28px; margin-bottom: 8px; opacity: 0.4; }
 
-        /* TASK LIST */
-        .task-pkg-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 14px;
-        }
+        .task-pkg-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 
         .task-pkg-row {
             display: flex;
@@ -500,19 +475,9 @@
         }
 
         .task-pkg-row:hover { border-color: rgba(0,232,150,0.12); }
+        .task-pkg-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
 
-        .task-pkg-name {
-            font-family: 'Syne', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .task-done {
-            color: var(--green);
-            font-family: 'Space Mono', monospace;
-            font-size: 11px;
-            font-weight: 700;
-        }
+        .task-done { color: var(--green); font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
 
         .task-btn-share {
             background: rgba(0,232,150,0.08);
@@ -554,7 +519,6 @@
             50% { box-shadow: 0 0 0 6px rgba(0,232,150,0); }
         }
 
-        /* INPUTS */
         .classy-input {
             width: 100%;
             background: var(--input-bg);
@@ -589,7 +553,6 @@
             margin-bottom: 8px;
         }
 
-        /* TABLE */
         .history-table { width: 100%; border-collapse: collapse; }
 
         .history-table th {
@@ -625,7 +588,6 @@
         .status-paid { background: rgba(0,232,150,0.1); color: var(--green); border: 1px solid rgba(0,232,150,0.2); }
         .status-rejected { background: rgba(255,68,68,0.1); color: var(--red); border: 1px solid rgba(255,68,68,0.2); }
 
-        /* VENDOR */
         .vendor-item {
             display: flex;
             justify-content: space-between;
@@ -667,7 +629,6 @@
 
         .vendor-link:hover { color: var(--green-bright); background: rgba(0,232,150,0.1); }
 
-        /* SUPPORT */
         .support-btn {
             display: inline-flex;
             align-items: center;
@@ -687,7 +648,6 @@
 
         .support-btn:hover { background: #1ebe5d; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,211,102,0.3); }
 
-        /* COLLAPSIBLE */
         .collapsible-header {
             display: flex;
             justify-content: space-between;
@@ -708,7 +668,6 @@
             justify-content: center;
         }
 
-        /* SECTION DIVIDER */
         .section-divider {
             grid-column: 1 / -1;
             display: flex;
@@ -728,7 +687,6 @@
             white-space: nowrap;
         }
 
-        /* FOOTER */
         .dashboard-footer {
             margin-top: 40px;
             padding: 28px;
@@ -764,7 +722,6 @@
             letter-spacing: 1px;
         }
 
-        /* EMPTY STATE */
         .empty-state { text-align: center; padding: 28px 20px; color: var(--muted); }
         .empty-icon { font-size: 30px; margin-bottom: 10px; opacity: 0.35; }
 
@@ -784,7 +741,6 @@
 
         .col-full { grid-column: 1 / -1; }
 
-        /* TOAST */
         .toast-container {
             position: fixed;
             top: 24px; right: 24px;
@@ -831,7 +787,9 @@
         @media (max-width: 640px) {
             .dashboard-grid { padding: 16px; gap: 14px; }
             .navbar { padding: 12px 16px; }
+            /* Hide desktop greeting, show mobile welcome strip instead */
             .nav-greeting { display: none; }
+            .mobile-welcome { display: block; }
         }
     </style>
 </head>
@@ -861,6 +819,11 @@
             <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
     </nav>
+
+    <!-- Mobile welcome strip — only visible on mobile -->
+    <div class="mobile-welcome">
+        👋 Welcome back, <strong id="userNameMobile">User</strong>
+    </div>
 
     <!-- Dashboard Grid -->
     <div class="dashboard-grid">
@@ -1057,7 +1020,10 @@
                 const data = await res.json();
                 if (!res.ok) return;
 
+                // Update username in both desktop and mobile
                 document.getElementById('userNameDisplay').textContent = data.user.username;
+                document.getElementById('userNameMobile').textContent = data.user.username;
+
                 document.getElementById('balance').textContent = (data.user.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 document.getElementById('lockedCapital').textContent = (data.user.lockedCapital || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

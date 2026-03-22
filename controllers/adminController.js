@@ -6,37 +6,32 @@ const SponsoredPost = require('../models/SponsoredPost');
 const Announcement = require('../models/Announcement');
 const UserPackage = require('../models/UserPackage');
 const bcrypt = require('bcryptjs');
-const nodemailer = require('nodemailer');
 
-// ── EMAIL HELPER ──
-// Sends email silently — if email env vars are missing, it just logs and continues
-async function sendEmail({ to, subject, html }) {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-        console.log(`[EMAIL SKIPPED — no credentials] To: ${to} | Subject: ${subject}`);
-        return;
-    }
+// ── EMAIL HELPER (Brevo HTTP API) ──
+async function sendEmail({ to, subject, html, fromName = 'FluxPay' }) {
     try {
-        const transporter = nodemailer.createTransport({
-            service: 'gmail',
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS   // Use a Gmail App Password, not your main password
-            }
-        });
-        await transporter.sendMail({
-            from: `"FluxPay" <${process.env.EMAIL_USER}>`,
-            to,
-            replyTo: process.env.EMAIL_USER,
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
             headers: {
-                'X-Priority': '3',
-                'X-Mailer': 'FluxPay Mailer'
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'api-key': process.env.BREVO_API_KEY
             },
-            subject,
-            html
+            body: JSON.stringify({
+                sender: { name: fromName, email: process.env.EMAIL_USER },
+                to: [{ email: to }],
+                subject: subject,
+                htmlContent: html
+            })
         });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Brevo API error');
+        }
+
         console.log(`[EMAIL SENT] To: ${to} | Subject: ${subject}`);
     } catch (err) {
-        // Never crash the app over a failed email
         console.error('[EMAIL ERROR]', err.message);
     }
 }
@@ -260,7 +255,7 @@ exports.generateCoupon = async (req, res) => {
     }
 };
 
-// 11. Get All Withdrawals (supports filtering by status, type, and username/email)
+// 11. Get All Withdrawals
 exports.getWithdrawals = async (req, res) => {
     try {
         const { type, status, username } = req.query;
@@ -268,7 +263,6 @@ exports.getWithdrawals = async (req, res) => {
         if (type) filter.type = type;
         if (status) filter.status = status;
 
-        // If searching by username or email, find matching users first
         if (username && username.trim()) {
             const matchingUsers = await User.find({
                 $or: [
@@ -278,7 +272,7 @@ exports.getWithdrawals = async (req, res) => {
             }).select('_id');
 
             if (matchingUsers.length === 0) {
-                return res.json([]);  // No users matched, return empty
+                return res.json([]);
             }
 
             filter.userId = { $in: matchingUsers.map(u => u._id) };
@@ -312,7 +306,6 @@ exports.approveWithdrawal = async (req, res) => {
         request.status = 'approved';
         await request.save();
 
-        // Email user: withdrawal approved
         const approvedUser = await User.findById(request.userId).select('email username');
         if (approvedUser) {
             await sendEmail({
@@ -324,8 +317,7 @@ exports.approveWithdrawal = async (req, res) => {
                         <p>Hi <strong>${approvedUser.username}</strong>,</p>
                         <p>Your <strong>${request.type}</strong> withdrawal of
                            <strong>₦${request.amount.toLocaleString()}</strong> has been <strong>approved</strong>.</p>
-                        <p>Payment will be processed to your registered bank account shortly.
-                           You will receive another email once payment is confirmed.</p>
+                        <p>Payment will be processed to your registered bank account shortly.</p>
                         <p style="color:#888; font-size:13px;">Questions? Contact FluxPay support.</p>
                     </div>
                 `
@@ -359,41 +351,34 @@ exports.markWithdrawalPaid = async (req, res) => {
         request.paymentReference = paymentReference || '';
         await request.save();
 
-        // ── ROI PAID → reset package for a new 31-day earning cycle ──
         if (request.type === 'ROI') {
-            // Deduct the paid amount from user's balance (they've received it in real life)
             await User.findByIdAndUpdate(request.userId, {
                 $inc: { balance: -request.amount }
             });
 
-            // Reset the package so a new 31-day cycle starts fresh
             await UserPackage.findByIdAndUpdate(request.packageId, {
                 roiAccrued: 0,
                 roiWithdrawn: false,
                 tasksCompleted: 0,
-                daysCompleted: 1,       // reset day counter back to day 1
+                daysCompleted: 1,
                 roiUnlockDate: null,
-                status: 'active'        // reactivate so cron and completeTask work again
+                status: 'active'
             });
         }
 
-        // ── CAPITAL PAID → permanently close this package ──
         if (request.type === 'Capital') {
             const userPkg = await UserPackage.findById(request.packageId);
 
             if (userPkg) {
-                // Remove from user's locked capital and pull from activePackages array
                 await User.findByIdAndUpdate(request.userId, {
                     $inc: { lockedCapital: -userPkg.capitalAmount },
                     $pull: { activePackages: userPkg._id }
                 });
 
-                // Permanently delete the package — user no longer earns from it
                 await UserPackage.findByIdAndDelete(request.packageId);
             }
         }
 
-        // Email user: payment confirmed
         const paidUser = await User.findById(request.userId).select('email username');
         if (paidUser) {
             const isROI = request.type === 'ROI';
@@ -445,22 +430,14 @@ exports.rejectWithdrawal = async (req, res) => {
         request.adminNote = reason || "Does not meet FluxPay withdrawal criteria";
         await request.save();
 
-        // ── CRITICAL: Reset withdrawal flags so user can request again ──
-        // Without this, roiWithdrawn/capitalWithdrawn stays true permanently
-        // and the user is permanently blocked from making another request.
         if (request.packageId) {
             if (request.type === 'ROI') {
-                await UserPackage.findByIdAndUpdate(request.packageId, {
-                    roiWithdrawn: false
-                });
+                await UserPackage.findByIdAndUpdate(request.packageId, { roiWithdrawn: false });
             } else if (request.type === 'Capital') {
-                await UserPackage.findByIdAndUpdate(request.packageId, {
-                    capitalWithdrawn: false
-                });
+                await UserPackage.findByIdAndUpdate(request.packageId, { capitalWithdrawn: false });
             }
         }
 
-        // Email user: withdrawal rejected
         const rejectedUser = await User.findById(request.userId).select('email username');
         if (rejectedUser) {
             await sendEmail({
@@ -474,8 +451,7 @@ exports.rejectWithdrawal = async (req, res) => {
                            <strong>₦${request.amount.toLocaleString()}</strong> could not be processed at this time.</p>
                         <p><strong>Reason:</strong> ${request.adminNote}</p>
                         <p style="background:#fff7f0; padding:12px; border-radius:8px; border-left:4px solid #f97316;">
-                            Your withdrawal button has been re-enabled — you can submit a new request once 
-                            the issue is resolved.
+                            Your withdrawal button has been re-enabled — you can submit a new request once the issue is resolved.
                         </p>
                         <p style="color:#888; font-size:13px;">Contact FluxPay support if you have questions.</p>
                     </div>
@@ -499,7 +475,6 @@ exports.createSponsoredPost = async (req, res) => {
             return res.status(400).json({ message: "Title, content, platform and taskDate are required" });
         }
 
-        // Parse date as local date (YYYY-MM-DD) and store as UTC start of that day
         const [year, month, day] = taskDate.split('-').map(Number);
         const parsedDate = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
 
@@ -717,5 +692,127 @@ exports.deleteVendor = async (req, res) => {
     } catch (err) {
         console.error("Delete Vendor Error:", err);
         res.status(500).json({ message: "Error removing vendor" });
+    }
+};
+
+// 26. Send Coupon Reminder Emails to Unactivated Users
+exports.sendReminderEmails = async (req, res) => {
+    try {
+        // Find all users who have never activated a package
+        const unactivatedUsers = await User.find({
+            role: 'user',
+            $or: [
+                { activePackages: { $exists: false } },
+                { activePackages: { $size: 0 } }
+            ]
+        }).select('email username');
+
+        if (unactivatedUsers.length === 0) {
+            return res.json({ message: "No unactivated users found.", sent: 0 });
+        }
+
+        let sent = 0;
+        let failed = 0;
+
+        for (const user of unactivatedUsers) {
+            try {
+                await sendEmail({
+                    to: user.email,
+                    subject: '🚨 Don\'t Miss Out — Activate Your FluxPay Package Now!',
+                    fromName: 'FluxPay',
+                    html: `
+                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; background: #0d1417; color: #ffffff;">
+                            
+                            <div style="text-align: center; margin-bottom: 24px;">
+                                <h1 style="font-size: 32px; margin: 0; letter-spacing: 4px;">FLUX<span style="color: #00ff87;">PAY</span></h1>
+                            </div>
+
+                            <div style="background: rgba(255,59,59,0.08); border: 1px solid rgba(255,59,59,0.3); border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 24px;">
+                                <p style="color: #ff6b6b; font-size: 16px; font-weight: 700; margin: 0;">⚠️ Your Account Is Not Yet Active!</p>
+                            </div>
+
+                            <h2 style="color: #00ff87; font-size: 22px;">Hi ${user.username}, you're missing out! 😢</h2>
+                            
+                            <p style="color: #ccc; line-height: 1.8; margin-bottom: 16px;">
+                                You created a FluxPay account but you haven't activated a package yet. 
+                                While you're waiting, <strong style="color: #fff;">other users are already earning ROI</strong> and getting paid every 31 days!
+                            </p>
+
+                            <div style="background: rgba(0,255,135,0.06); border: 1px solid rgba(0,255,135,0.2); border-radius: 10px; padding: 20px; margin-bottom: 24px;">
+                                <p style="color: #00ff87; font-weight: 700; margin: 0 0 12px 0; font-size: 15px;">💰 What you're missing:</p>
+                                <ul style="color: #ccc; line-height: 2.2; margin: 0; padding-left: 20px;">
+                                    <li>Silver Package — Invest ₦100,000 → Earn ₦20,000 ROI in 31 days</li>
+                                    <li>Gold Package — Invest ₦200,000 → Earn ₦40,000 ROI in 31 days</li>
+                                    <li>Premium Package — Invest ₦350,000 → Earn ₦70,000 ROI in 31 days</li>
+                                    <li>Your capital is returned safely after 5 months</li>
+                                </ul>
+                            </div>
+
+                            <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin-bottom: 24px;">
+                                <p style="color: #fff; font-weight: 700; margin: 0 0 14px 0;">🚀 How to get started in 3 easy steps:</p>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 28px; height: 28px; background: rgba(0,255,135,0.15); border: 1px solid rgba(0,255,135,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00ff87; font-weight: 700; font-size: 13px; flex-shrink: 0;">1</div>
+                                        <p style="color: #ccc; margin: 0;">Make payment for your preferred package and <strong style="color: #fff;">DM us on WhatsApp</strong></p>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 28px; height: 28px; background: rgba(0,255,135,0.15); border: 1px solid rgba(0,255,135,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00ff87; font-weight: 700; font-size: 13px; flex-shrink: 0;">2</div>
+                                        <p style="color: #ccc; margin: 0;">Receive your <strong style="color: #fff;">unique coupon code</strong> and activate it on your dashboard</p>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 28px; height: 28px; background: rgba(0,255,135,0.15); border: 1px solid rgba(0,255,135,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00ff87; font-weight: 700; font-size: 13px; flex-shrink: 0;">3</div>
+                                        <p style="color: #ccc; margin: 0;">Complete your <strong style="color: #fff;">daily sponsored task</strong> and watch your ROI grow!</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="background: rgba(255,216,77,0.06); border: 1px solid rgba(255,216,77,0.2); border-radius: 10px; padding: 16px; margin-bottom: 24px; text-align: center;">
+                                <p style="color: #ffd84d; font-weight: 700; font-size: 15px; margin: 0 0 6px 0;">🔥 People are already receiving ROI!</p>
+                                <p style="color: #ccc; font-size: 13px; margin: 0;">Don't be left out. Every day you wait is a day you're not earning.</p>
+                            </div>
+
+                            <div style="text-align: center; margin-bottom: 24px;">
+                                <a href="https://fluxpay-live.up.railway.app/dashboard" 
+                                   style="display: inline-block; background: #00ff87; color: #000; font-weight: 800; font-size: 14px; letter-spacing: 2px; text-decoration: none; padding: 14px 36px; border-radius: 10px; text-transform: uppercase;">
+                                    ACTIVATE MY PACKAGE NOW
+                                </a>
+                            </div>
+
+                            <p style="color: #ccc; line-height: 1.7;">
+                                Questions? Simply reply to this email or contact us on WhatsApp and we'll guide you through the process.
+                            </p>
+
+                            <p style="color: #ccc; margin-top: 16px;">
+                                Don't miss out,<br>
+                                <strong style="color: #fff;">The FluxPay Team</strong>
+                            </p>
+
+                            <hr style="border: none; border-top: 1px solid #2a3a40; margin: 24px 0;">
+                            <p style="color: #555; font-size: 11px; text-align: center;">
+                                You received this because you registered on FluxPay. Login at fluxpay-live.up.railway.app
+                            </p>
+                        </div>
+                    `
+                });
+                sent++;
+            } catch (emailErr) {
+                console.error(`[REMINDER EMAIL FAILED] ${user.email}:`, emailErr.message);
+                failed++;
+            }
+
+            // Small delay between emails to avoid rate limiting
+            await new Promise(resolve => setTimeout(resolve, 200));
+        }
+
+        res.json({ 
+            message: `Reminder emails sent successfully! ${sent} sent, ${failed} failed.`,
+            sent,
+            failed,
+            total: unactivatedUsers.length
+        });
+
+    } catch (err) {
+        console.error("Send Reminder Emails Error:", err);
+        res.status(500).json({ message: "Error sending reminder emails" });
     }
 };

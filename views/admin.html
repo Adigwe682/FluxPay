@@ -28,7 +28,6 @@
             min-height: 100vh;
         }
 
-        /* ── NAVBAR ── */
         .navbar {
             background: rgba(6,8,9,0.95);
             border-bottom: 1px solid var(--border);
@@ -42,13 +41,7 @@
             backdrop-filter: blur(15px);
         }
 
-        .nav-brand {
-            font-family: 'Syne', sans-serif;
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 3px;
-        }
-
+        .nav-brand { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 3px; }
         .nav-brand span { color: var(--primary-green); }
 
         .nav-badge {
@@ -75,14 +68,9 @@
             font-family: 'DM Sans', sans-serif;
             transition: all 0.2s;
         }
-
         .logout-btn:hover { background: rgba(255,68,68,0.2); }
 
-        /* ── SIDEBAR + LAYOUT ── */
-        .admin-layout {
-            display: flex;
-            min-height: calc(100vh - 53px);
-        }
+        .admin-layout { display: flex; min-height: calc(100vh - 53px); }
 
         .sidebar {
             width: 220px;
@@ -96,10 +84,7 @@
             overflow-y: auto;
         }
 
-        .sidebar-section {
-            padding: 0 12px;
-            margin-bottom: 6px;
-        }
+        .sidebar-section { padding: 0 12px; margin-bottom: 6px; }
 
         .sidebar-label {
             font-size: 10px;
@@ -135,14 +120,8 @@
 
         .sidebar-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
 
-        /* ── MAIN CONTENT ── */
-        .main-content {
-            flex: 1;
-            padding: 24px;
-            overflow-y: auto;
-        }
+        .main-content { flex: 1; padding: 24px; overflow-y: auto; }
 
-        /* ── SECTIONS ── */
         .section { display: none; }
         .section.active { display: block; }
 
@@ -156,7 +135,6 @@
             gap: 10px;
         }
 
-        /* ── CARDS ── */
         .card {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -165,7 +143,6 @@
             transition: border-color 0.2s;
             margin-bottom: 20px;
         }
-
         .card:hover { border-color: rgba(0,232,150,0.12); }
 
         .card-title {
@@ -178,7 +155,6 @@
             margin-bottom: 14px;
         }
 
-        /* ── STATS GRID ── */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -218,7 +194,6 @@
         .stat-red { color: var(--red); }
         .stat-blue { color: var(--blue); }
 
-        /* ── GRID LAYOUTS ── */
         .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
 
@@ -227,7 +202,6 @@
             .sidebar { display: none; }
         }
 
-        /* ── INPUTS ── */
         .form-group { margin-bottom: 14px; }
 
         .form-label {
@@ -252,20 +226,15 @@
             outline: none;
             transition: all 0.2s;
         }
-
         .classy-input::placeholder { color: #3a4550; }
-
         .classy-input:focus {
             border-color: var(--primary-green);
             background: rgba(0,232,150,0.04);
             box-shadow: 0 0 0 3px rgba(0,232,150,0.08);
         }
-
         textarea.classy-input { resize: vertical; min-height: 90px; }
-
         select.classy-input { cursor: pointer; }
 
-        /* ── BUTTONS ── */
         .btn {
             border: none;
             border-radius: 10px;
@@ -278,29 +247,19 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-
         .btn-green { background: var(--primary-green); color: #000; }
         .btn-green:hover { background: #00ffaa; box-shadow: 0 4px 15px rgba(0,232,150,0.3); transform: translateY(-1px); }
-
+        .btn-green:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
         .btn-red { background: rgba(255,68,68,0.15); color: var(--red); border: 1px solid rgba(255,68,68,0.3); }
         .btn-red:hover { background: rgba(255,68,68,0.25); }
-
         .btn-blue { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
         .btn-blue:hover { background: rgba(59,130,246,0.25); }
-
         .btn-gold { background: rgba(245,197,24,0.15); color: var(--gold); border: 1px solid rgba(245,197,24,0.3); }
         .btn-gold:hover { background: rgba(245,197,24,0.25); }
-
         .btn-sm { padding: 6px 12px; font-size: 10px; border-radius: 7px; }
-
         .btn-full { width: 100%; }
 
-        /* ── TABLE ── */
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
+        .data-table { width: 100%; border-collapse: collapse; }
         .data-table th {
             text-align: left;
             font-size: 11px;
@@ -311,17 +270,14 @@
             letter-spacing: 0.5px;
             font-family: 'Syne', sans-serif;
         }
-
         .data-table td {
             padding: 12px;
             font-size: 13px;
             border-bottom: 1px solid rgba(255,255,255,0.03);
             vertical-align: middle;
         }
-
         .data-table tr:hover td { background: rgba(255,255,255,0.02); }
 
-        /* ── PILLS ── */
         .pill {
             padding: 3px 10px;
             border-radius: 20px;
@@ -331,14 +287,12 @@
             letter-spacing: 0.5px;
             display: inline-block;
         }
-
         .pill-green { background: rgba(0,232,150,0.1); color: var(--primary-green); }
         .pill-gold { background: rgba(245,197,24,0.1); color: var(--gold); }
         .pill-red { background: rgba(255,68,68,0.1); color: var(--red); }
         .pill-blue { background: rgba(59,130,246,0.1); color: var(--blue); }
         .pill-muted { background: rgba(107,114,128,0.15); color: var(--muted); }
 
-        /* ── USER DETAIL CARD ── */
         .user-detail-card {
             background: var(--input-bg);
             border: 1px solid rgba(0,232,150,0.15);
@@ -347,24 +301,19 @@
             margin-top: 16px;
             animation: slideUp 0.3s ease;
         }
-
         @keyframes slideUp {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-
         .user-detail-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 16px;
             margin-top: 14px;
         }
-
-        .detail-item { }
         .detail-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
         .detail-value { font-size: 14px; font-weight: 500; }
 
-        /* ── COUPON DISPLAY ── */
         .coupon-display {
             background: rgba(0,232,150,0.05);
             border: 2px dashed rgba(0,232,150,0.3);
@@ -374,7 +323,6 @@
             margin-top: 16px;
             display: none;
         }
-
         .coupon-code {
             font-family: 'Courier New', monospace;
             font-size: 24px;
@@ -383,7 +331,6 @@
             color: var(--primary-green);
         }
 
-        /* ── TOAST ── */
         .toast-container {
             position: fixed;
             top: 24px;
@@ -393,7 +340,6 @@
             flex-direction: column;
             gap: 10px;
         }
-
         .custom-toast {
             background: var(--card-bg);
             color: var(--text);
@@ -410,13 +356,11 @@
             max-width: 320px;
             min-width: 260px;
         }
-
         .custom-toast.show { transform: translateX(0); }
         .toast-success { border-left: 3px solid var(--primary-green); }
         .toast-error { border-left: 3px solid var(--red); }
         .toast-info { border-left: 3px solid var(--blue); }
 
-        /* ── MODAL ── */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -428,9 +372,7 @@
             justify-content: center;
             padding: 20px;
         }
-
         .modal-overlay.open { display: flex; }
-
         .modal {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -440,47 +382,18 @@
             max-width: 440px;
             animation: slideUp 0.3s ease;
         }
+        .modal-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 
-        .modal-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 20px;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        /* ── EMPTY STATE ── */
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--muted);
-        }
-
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
         .empty-icon { font-size: 36px; margin-bottom: 10px; }
         .empty-text { font-size: 13px; }
 
-        /* ── SEARCH BAR ── */
-        .search-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
         .search-bar input { flex: 1; }
 
-        /* ── ACTION ROW ── */
-        .action-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+        .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        /* Spinner */
         .spinner {
             width: 14px; height: 14px;
             border: 2px solid rgba(0,0,0,0.2);
@@ -488,6 +401,7 @@
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
             display: inline-block;
+            vertical-align: middle;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
@@ -551,7 +465,6 @@
                     <span class="sidebar-icon">📊</span> Dashboard
                 </button>
             </div>
-
             <div class="sidebar-label">Management</div>
             <div class="sidebar-section">
                 <button class="sidebar-btn" onclick="showSection('users')">
@@ -567,7 +480,6 @@
                     <span class="sidebar-icon">🎟</span> Coupons
                 </button>
             </div>
-
             <div class="sidebar-label">Content</div>
             <div class="sidebar-section">
                 <button class="sidebar-btn" onclick="showSection('posts')">
@@ -577,7 +489,6 @@
                     <span class="sidebar-icon">📰</span> Announcements
                 </button>
             </div>
-
             <div class="sidebar-label">Finance</div>
             <div class="sidebar-section">
                 <button class="sidebar-btn" onclick="showSection('withdrawals')">
@@ -628,6 +539,19 @@
                     </div>
                 </div>
 
+                <!-- ── REMINDER EMAIL CARD ── -->
+                <div class="card" style="border-color: rgba(0,232,150,0.15);">
+                    <div class="card-title">📧 Coupon Activation Reminder</div>
+                    <p style="font-size:13px; color:var(--muted); margin-bottom:16px; line-height:1.7;">
+                        Send a reminder email to all users who registered but have <strong style="color:var(--text);">not yet activated a package</strong>. 
+                        The email includes package details, steps to get started, and encourages them to join others already receiving ROI.
+                    </p>
+                    <div id="reminderResult" style="display:none; margin-bottom:14px; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600;"></div>
+                    <button class="btn btn-green" id="reminderBtn" onclick="sendReminderEmails()">
+                        📨 Send Reminder Emails to Unactivated Users
+                    </button>
+                </div>
+
                 <!-- Quick search on overview -->
                 <div class="card">
                     <div class="card-title">Quick User Search</div>
@@ -642,7 +566,6 @@
             <!-- ── USERS SECTION ── -->
             <div class="section" id="section-users">
                 <div class="section-title">👥 User Management</div>
-
                 <div class="card">
                     <div class="search-bar">
                         <input type="text" id="userSearch" class="classy-input" placeholder="Search by username or email...">
@@ -673,7 +596,6 @@
             <!-- ── VENDORS SECTION ── -->
             <div class="section" id="section-vendors">
                 <div class="section-title">🏪 Vendor Management</div>
-
                 <div class="two-col">
                     <div class="card">
                         <div class="card-title">Register New Vendor</div>
@@ -696,7 +618,6 @@
                         </div>
                         <button class="btn btn-green btn-full" onclick="registerVendor()">Register Vendor</button>
                     </div>
-
                     <div class="card">
                         <div class="card-title">Active Vendors</div>
                         <div id="vendorListAdmin">
@@ -712,7 +633,6 @@
             <!-- ── PACKAGES SECTION ── -->
             <div class="section" id="section-packages">
                 <div class="section-title">📦 Package Management</div>
-
                 <div class="two-col">
                     <div class="card">
                         <div class="card-title">Create New Package</div>
@@ -738,7 +658,6 @@
                         </div>
                         <button class="btn btn-green btn-full" onclick="createPackage()">Create Package</button>
                     </div>
-
                     <div class="card">
                         <div class="card-title">All Packages</div>
                         <div id="packagesList">
@@ -754,7 +673,6 @@
             <!-- ── COUPONS SECTION ── -->
             <div class="section" id="section-coupons">
                 <div class="section-title">🎟 Coupon Management</div>
-
                 <div class="two-col">
                     <div class="card">
                         <div class="card-title">Generate Coupon</div>
@@ -780,7 +698,6 @@
                             <div class="coupon-code" id="generatedCode"></div>
                         </div>
                     </div>
-
                     <div class="card">
                         <div class="card-title">Coupon Inventory</div>
                         <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
@@ -811,7 +728,6 @@
             <!-- ── SPONSORED POSTS SECTION ── -->
             <div class="section" id="section-posts">
                 <div class="section-title">📢 Sponsored Posts</div>
-
                 <div class="two-col">
                     <div class="card">
                         <div class="card-title">Create Daily Post</div>
@@ -843,7 +759,6 @@
                         </div>
                         <button class="btn btn-green btn-full" onclick="createPost()">Publish Post</button>
                     </div>
-
                     <div class="card">
                         <div class="card-title">All Posts</div>
                         <div id="postsList">
@@ -859,7 +774,6 @@
             <!-- ── ANNOUNCEMENTS SECTION ── -->
             <div class="section" id="section-announcements">
                 <div class="section-title">📰 Announcements</div>
-
                 <div class="two-col">
                     <div class="card">
                         <div class="card-title">Post Announcement</div>
@@ -873,7 +787,6 @@
                         </div>
                         <button class="btn btn-green btn-full" onclick="createAnnouncement()">Post Announcement</button>
                     </div>
-
                     <div class="card">
                         <div class="card-title">All Announcements</div>
                         <div id="announcementsList">
@@ -889,8 +802,6 @@
             <!-- ── WITHDRAWALS SECTION ── -->
             <div class="section" id="section-withdrawals">
                 <div class="section-title">💸 Withdrawal Management</div>
-
-                <!-- Filter buttons -->
                 <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
                     <button class="btn btn-green btn-sm" onclick="loadWithdrawals()">All</button>
                     <button class="btn btn-sm btn-gold" onclick="loadWithdrawals('pending')">Pending</button>
@@ -900,21 +811,11 @@
                     <button class="btn btn-sm" style="background:var(--input-bg); color:var(--text); border:1px solid var(--border);" onclick="loadWithdrawals(null,'ROI')">ROI Only</button>
                     <button class="btn btn-sm" style="background:var(--input-bg); color:var(--text); border:1px solid var(--border);" onclick="loadWithdrawals(null,'Capital')">Capital Only</button>
                 </div>
-
-                <!-- User search -->
                 <div style="display:flex; gap:8px; margin-bottom:20px;">
-                    <input 
-                        type="text" 
-                        id="withdrawalUserSearch" 
-                        class="classy-input" 
-                        placeholder="🔍 Search by username or email..." 
-                        style="flex:1; padding:10px 14px;"
-                        onkeydown="if(event.key==='Enter') searchWithdrawalsByUser()"
-                    >
+                    <input type="text" id="withdrawalUserSearch" class="classy-input" placeholder="🔍 Search by username or email..." style="flex:1; padding:10px 14px;" onkeydown="if(event.key==='Enter') searchWithdrawalsByUser()">
                     <button class="btn btn-green" onclick="searchWithdrawalsByUser()" style="white-space:nowrap;">Search User</button>
                     <button class="btn btn-sm" style="background:var(--input-bg); color:var(--muted); border:1px solid var(--border); white-space:nowrap;" onclick="document.getElementById('withdrawalUserSearch').value=''; loadWithdrawals();">Clear</button>
                 </div>
-
                 <div class="card">
                     <div style="overflow-x:auto;">
                         <table class="data-table">
@@ -942,12 +843,10 @@
     </div>
 
     <script>
-        // ── AUTH GUARD ──
         const token = localStorage.getItem('token');
         if (!token) window.location.href = '/login';
         const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
 
-        // ── TOAST ──
         function showToast(message, type = 'info') {
             const icons = { success: '✓', error: '✕', info: 'ℹ' };
             const container = document.getElementById('toastContainer');
@@ -959,14 +858,11 @@
             setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 4000);
         }
 
-        // ── SECTION NAVIGATION ──
         function showSection(name) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(`section-${name}`).classList.add('active');
             event.currentTarget.classList.add('active');
-
-            // Load data for section
             const loaders = {
                 stats: loadStats,
                 users: loadAllUsers,
@@ -977,17 +873,13 @@
                 announcements: loadAnnouncements,
                 withdrawals: loadWithdrawals
             };
-
             if (loaders[name]) loaders[name]();
         }
 
-        // ── MODAL ──
         function openModal(id) { document.getElementById(id).classList.add('open'); }
         function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-        // ═══════════════════════════════════════
         // ── STATS ──
-        // ═══════════════════════════════════════
         async function loadStats() {
             try {
                 const res = await fetch('/api/admin/stats', { headers });
@@ -1004,22 +896,53 @@
             } catch (err) { console.error('Stats Error:', err); }
         }
 
-        // ═══════════════════════════════════════
+        // ── REMINDER EMAILS ──
+        async function sendReminderEmails() {
+            const btn = document.getElementById('reminderBtn');
+            const result = document.getElementById('reminderResult');
+
+            if (!confirm('Send reminder emails to ALL users who have not yet activated a package?')) return;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span>&nbsp; Sending emails...`;
+            result.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/admin/send-reminders', { method: 'POST', headers });
+                const data = await res.json();
+                result.style.display = 'block';
+                if (res.ok) {
+                    result.style.background = 'rgba(0,232,150,0.08)';
+                    result.style.border = '1px solid rgba(0,232,150,0.2)';
+                    result.style.color = 'var(--primary-green)';
+                    result.innerHTML = `✓ ${data.message}`;
+                    showToast(data.message, 'success');
+                } else {
+                    result.style.background = 'rgba(255,68,68,0.08)';
+                    result.style.border = '1px solid rgba(255,68,68,0.2)';
+                    result.style.color = 'var(--red)';
+                    result.innerHTML = `✕ ${data.message}`;
+                    showToast(data.message, 'error');
+                }
+            } catch (err) {
+                showToast('Error sending reminder emails', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📨 Send Reminder Emails to Unactivated Users';
+            }
+        }
+
         // ── USER SEARCH ──
-        // ═══════════════════════════════════════
         async function searchUser(inputId = 'quickSearch', resultId = 'quickSearchResult') {
             const query = document.getElementById(inputId).value.trim();
             if (!query) return showToast('Enter a search term', 'error');
-
             try {
                 const res = await fetch(`/api/admin/users/search?query=${encodeURIComponent(query)}`, { headers });
                 const users = await res.json();
-
                 if (!res.ok || !users.length) {
                     document.getElementById(resultId).innerHTML = `<p style="color:var(--muted); font-size:13px; margin-top:10px;">No users found.</p>`;
                     return;
                 }
-
                 document.getElementById(resultId).innerHTML = users.map(u => `
                     <div class="user-detail-card">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -1030,53 +953,24 @@
                             <span class="pill pill-green">${u.role.toUpperCase()}</span>
                         </div>
                         <div class="user-detail-grid">
-                            <div class="detail-item">
-                                <div class="detail-label">ROI Balance</div>
-                                <div class="detail-value" style="color:var(--primary-green);">₦${(u.balance||0).toLocaleString()}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Locked Capital</div>
-                                <div class="detail-value" style="color:var(--gold);">₦${(u.lockedCapital||0).toLocaleString()}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Bank</div>
-                                <div class="detail-value">${u.bankDetails?.bankName || '—'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Account No.</div>
-                                <div class="detail-value">${u.bankDetails?.accountNumber || '—'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Account Name</div>
-                                <div class="detail-value">${u.bankDetails?.accountName || '—'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">WhatsApp</div>
-                                <div class="detail-value">${u.whatsappNumber || '—'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Active Packages</div>
-                                <div class="detail-value">${u.activePackages?.length || 0}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Joined</div>
-                                <div class="detail-value">${new Date(u.createdAt).toLocaleDateString()}</div>
-                            </div>
+                            <div class="detail-item"><div class="detail-label">ROI Balance</div><div class="detail-value" style="color:var(--primary-green);">₦${(u.balance||0).toLocaleString()}</div></div>
+                            <div class="detail-item"><div class="detail-label">Locked Capital</div><div class="detail-value" style="color:var(--gold);">₦${(u.lockedCapital||0).toLocaleString()}</div></div>
+                            <div class="detail-item"><div class="detail-label">Bank</div><div class="detail-value">${u.bankDetails?.bankName || '—'}</div></div>
+                            <div class="detail-item"><div class="detail-label">Account No.</div><div class="detail-value">${u.bankDetails?.accountNumber || '—'}</div></div>
+                            <div class="detail-item"><div class="detail-label">Account Name</div><div class="detail-value">${u.bankDetails?.accountName || '—'}</div></div>
+                            <div class="detail-item"><div class="detail-label">WhatsApp</div><div class="detail-value">${u.whatsappNumber || '—'}</div></div>
+                            <div class="detail-item"><div class="detail-label">Active Packages</div><div class="detail-value">${u.activePackages?.length || 0}</div></div>
+                            <div class="detail-item"><div class="detail-label">Joined</div><div class="detail-value">${new Date(u.createdAt).toLocaleDateString()}</div></div>
                         </div>
-                    </div>
-                `).join('');
-            } catch (err) {
-                showToast('Search error', 'error');
-            }
+                    </div>`).join('');
+            } catch (err) { showToast('Search error', 'error'); }
         }
 
-        // ── LOAD ALL USERS ──
         async function loadAllUsers() {
             try {
                 const res = await fetch('/api/admin/users', { headers });
                 const users = await res.json();
                 if (!res.ok) return;
-
                 document.getElementById('usersTableBody').innerHTML = users.length
                     ? users.map(u => `
                         <tr>
@@ -1091,29 +985,22 @@
             } catch (err) { showToast('Error loading users', 'error'); }
         }
 
-        // ═══════════════════════════════════════
         // ── VENDORS ──
-        // ═══════════════════════════════════════
         async function loadVendors() {
             try {
                 const res = await fetch('/api/admin/vendors', { headers });
                 const vendors = await res.json();
-
                 if (!res.ok || !vendors.length) {
-                    document.getElementById('vendorListAdmin').innerHTML = `
-                        <div class="empty-state"><div class="empty-icon">🏪</div><div class="empty-text">No vendors registered yet</div></div>`;
+                    document.getElementById('vendorListAdmin').innerHTML = `<div class="empty-state"><div class="empty-icon">🏪</div><div class="empty-text">No vendors registered yet</div></div>`;
                     return;
                 }
-
                 document.getElementById('vendorListAdmin').innerHTML = vendors.map(v => `
                     <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
                             <div style="flex:1;">
                                 <div style="font-weight:600; font-size:13px;">${v.username}</div>
                                 <div style="font-size:11px; color:var(--muted);">${v.email}</div>
-                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-                                    📱 ${v.whatsappNumber || 'No WhatsApp set'}
-                                </div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">📱 ${v.whatsappNumber || 'No WhatsApp set'}</div>
                                 <div style="font-size:11px; color:var(--muted); margin-top:2px;">
                                     Assigned: <strong style="color:var(--text);">${v.vendorDetails?.assignedCoupons || 0}</strong> &nbsp;|&nbsp;
                                     Redeemed: <strong style="color:var(--primary-green);">${v.vendorDetails?.redeemedCoupons || 0}</strong>
@@ -1142,25 +1029,12 @@
             const username = document.getElementById('editVendorUsername').value.trim();
             const email = document.getElementById('editVendorEmail').value.trim();
             const whatsappNumber = document.getElementById('editVendorWhatsapp').value.trim();
-
-            if (!username || !email) {
-                showToast('Username and email are required', 'error');
-                return;
-            }
-
+            if (!username || !email) { showToast('Username and email are required', 'error'); return; }
             try {
-                const res = await fetch(`/api/admin/vendors/${id}`, {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify({ username, email, whatsappNumber })
-                });
+                const res = await fetch(`/api/admin/vendors/${id}`, { method: 'PUT', headers, body: JSON.stringify({ username, email, whatsappNumber }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    closeModal('editVendorModal');
-                    loadVendors();
-                    populateCouponDropdowns();
-                }
+                if (res.ok) { closeModal('editVendorModal'); loadVendors(); populateCouponDropdowns(); }
             } catch (err) { showToast('Error updating vendor', 'error'); }
         }
 
@@ -1170,10 +1044,7 @@
                 const res = await fetch(`/api/admin/vendors/${id}`, { method: 'DELETE', headers });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    loadVendors();
-                    populateCouponDropdowns();
-                }
+                if (res.ok) { loadVendors(); populateCouponDropdowns(); }
             } catch (err) { showToast('Error removing vendor', 'error'); }
         }
 
@@ -1182,51 +1053,33 @@
             const email = document.getElementById('vendorEmail').value.trim();
             const whatsappNumber = document.getElementById('vendorWhatsapp').value.trim();
             const password = document.getElementById('vendorPassword').value;
-
-            if (!username || !email || !password) {
-                showToast('Username, email and password are required', 'error');
-                return;
-            }
-
+            if (!username || !email || !password) { showToast('Username, email and password are required', 'error'); return; }
             try {
-                // Use dedicated admin vendor creation endpoint
-                const res = await fetch('/api/admin/vendors/create', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ username, email, password, whatsappNumber })
-                });
+                const res = await fetch('/api/admin/vendors/create', { method: 'POST', headers, body: JSON.stringify({ username, email, password, whatsappNumber }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) {
                     ['vendorUsername','vendorEmail','vendorWhatsapp','vendorPassword'].forEach(id => document.getElementById(id).value = '');
-                    loadVendors();
-                    populateCouponDropdowns(); // Refresh vendor dropdown in coupons
+                    loadVendors(); populateCouponDropdowns();
                 }
             } catch (err) { showToast('Error registering vendor', 'error'); }
         }
 
-        // ═══════════════════════════════════════
         // ── PACKAGES ──
-        // ═══════════════════════════════════════
         async function loadPackages() {
             try {
                 const res = await fetch('/api/admin/packages', { headers });
                 const packages = await res.json();
-
                 if (!res.ok || !packages.length) {
-                    document.getElementById('packagesList').innerHTML = `
-                        <div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">No packages created yet</div></div>`;
+                    document.getElementById('packagesList').innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">No packages created yet</div></div>`;
                     return;
                 }
-
                 document.getElementById('packagesList').innerHTML = packages.map(p => `
                     <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <div>
                                 <div style="font-family:'Syne',sans-serif; font-weight:700;">${p.name}</div>
-                                <div style="font-size:12px; color:var(--muted); margin-top:3px;">
-                                    ₦${(p.price||0).toLocaleString()} &nbsp;·&nbsp; ${p.roiPercent}% ROI &nbsp;·&nbsp; ${p.roiDurationDays} days &nbsp;·&nbsp; ${p.capitalLockMonths} months lock
-                                </div>
+                                <div style="font-size:12px; color:var(--muted); margin-top:3px;">₦${(p.price||0).toLocaleString()} &nbsp;·&nbsp; ${p.roiPercent}% ROI &nbsp;·&nbsp; ${p.roiDurationDays} days &nbsp;·&nbsp; ${p.capitalLockMonths} months lock</div>
                             </div>
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <span class="pill ${p.status === 'active' ? 'pill-green' : 'pill-red'}">${p.status.toUpperCase()}</span>
@@ -1244,40 +1097,26 @@
             const roiPercent = document.getElementById('pkgROI').value;
             const roiDurationDays = document.getElementById('pkgDays').value;
             const capitalLockMonths = document.getElementById('pkgMonths').value;
-
             if (!name || !price) { showToast('Package name and price are required', 'error'); return; }
-
             try {
-                const res = await fetch('/api/admin/packages', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ name, price: Number(price), roiPercent: Number(roiPercent), roiDurationDays: Number(roiDurationDays), capitalLockMonths: Number(capitalLockMonths) })
-                });
+                const res = await fetch('/api/admin/packages', { method: 'POST', headers, body: JSON.stringify({ name, price: Number(price), roiPercent: Number(roiPercent), roiDurationDays: Number(roiDurationDays), capitalLockMonths: Number(capitalLockMonths) }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    ['pkgName','pkgPrice'].forEach(id => document.getElementById(id).value = '');
-                    loadPackages();
-                    populateCouponDropdowns();
-                }
+                if (res.ok) { ['pkgName','pkgPrice'].forEach(id => document.getElementById(id).value = ''); loadPackages(); populateCouponDropdowns(); }
             } catch (err) { showToast('Error creating package', 'error'); }
         }
 
         function editPackage(id, name, price, roiPercent, roiDurationDays, capitalLockMonths) {
-            // Pre-fill form with package data for editing
             document.getElementById('pkgName').value = name;
             document.getElementById('pkgPrice').value = price;
             document.getElementById('pkgROI').value = roiPercent;
             document.getElementById('pkgDays').value = roiDurationDays;
             document.getElementById('pkgMonths').value = capitalLockMonths;
-
-            // Change button to update mode
             const btn = document.querySelector('#section-packages .btn-green');
             btn.textContent = 'Update Package';
             btn.onclick = () => updatePackage(id);
             btn.classList.remove('btn-green');
             btn.classList.add('btn-gold');
-
             showToast('Package loaded for editing. Make changes and click Update.', 'info');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1288,32 +1127,19 @@
             const roiPercent = document.getElementById('pkgROI').value;
             const roiDurationDays = document.getElementById('pkgDays').value;
             const capitalLockMonths = document.getElementById('pkgMonths').value;
-
             if (!name || !price) { showToast('Package name and price are required', 'error'); return; }
-
             try {
-                const res = await fetch(`/api/admin/packages/${id}`, {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify({ name, price: Number(price), roiPercent: Number(roiPercent), roiDurationDays: Number(roiDurationDays), capitalLockMonths: Number(capitalLockMonths) })
-                });
+                const res = await fetch(`/api/admin/packages/${id}`, { method: 'PUT', headers, body: JSON.stringify({ name, price: Number(price), roiPercent: Number(roiPercent), roiDurationDays: Number(roiDurationDays), capitalLockMonths: Number(capitalLockMonths) }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) {
-                    // Reset form back to create mode
                     ['pkgName','pkgPrice'].forEach(id => document.getElementById(id).value = '');
                     document.getElementById('pkgROI').value = 50;
                     document.getElementById('pkgDays').value = 31;
                     document.getElementById('pkgMonths').value = 4;
                     const btn = document.querySelector('#section-packages .btn-gold');
-                    if (btn) {
-                        btn.textContent = 'Create Package';
-                        btn.onclick = createPackage;
-                        btn.classList.remove('btn-gold');
-                        btn.classList.add('btn-green');
-                    }
-                    loadPackages();
-                    populateCouponDropdowns();
+                    if (btn) { btn.textContent = 'Create Package'; btn.onclick = createPackage; btn.classList.remove('btn-gold'); btn.classList.add('btn-green'); }
+                    loadPackages(); populateCouponDropdowns();
                 }
             } catch (err) { showToast('Error updating package', 'error'); }
         }
@@ -1328,26 +1154,14 @@
             } catch (err) { showToast('Error deleting package', 'error'); }
         }
 
-        // ═══════════════════════════════════════
         // ── COUPONS ──
-        // ═══════════════════════════════════════
         async function populateCouponDropdowns() {
             try {
-                const [pkgRes, vendorRes] = await Promise.all([
-                    fetch('/api/admin/packages', { headers }),
-                    fetch('/api/admin/vendors', { headers })
-                ]);
+                const [pkgRes, vendorRes] = await Promise.all([fetch('/api/admin/packages', { headers }), fetch('/api/admin/vendors', { headers })]);
                 const packages = await pkgRes.json();
                 const vendors = await vendorRes.json();
-
-                const pkgSelect = document.getElementById('couponPackageId');
-                const vendorSelect = document.getElementById('couponVendorId');
-
-                pkgSelect.innerHTML = `<option value="">Select Package...</option>` +
-                    packages.map(p => `<option value="${p._id}">${p.name} — ₦${(p.price||0).toLocaleString()}</option>`).join('');
-
-                vendorSelect.innerHTML = `<option value="">Select Vendor...</option>` +
-                    vendors.map(v => `<option value="${v._id}">${v.username}</option>`).join('');
+                document.getElementById('couponPackageId').innerHTML = `<option value="">Select Package...</option>` + packages.map(p => `<option value="${p._id}">${p.name} — ₦${(p.price||0).toLocaleString()}</option>`).join('');
+                document.getElementById('couponVendorId').innerHTML = `<option value="">Select Vendor...</option>` + vendors.map(v => `<option value="${v._id}">${v.username}</option>`).join('');
             } catch (err) {}
         }
 
@@ -1356,11 +1170,7 @@
                 const res = await fetch('/api/admin/coupons', { headers });
                 const coupons = await res.json();
                 if (!res.ok) return;
-
-                const filtered = isUsed !== null
-                    ? coupons.filter(c => String(c.isUsed) === isUsed)
-                    : coupons;
-
+                const filtered = isUsed !== null ? coupons.filter(c => String(c.isUsed) === isUsed) : coupons;
                 document.getElementById('couponsTableBody').innerHTML = filtered.length
                     ? filtered.map(c => `
                         <tr>
@@ -1378,18 +1188,9 @@
             const code = document.getElementById('couponCode').value.trim().toUpperCase();
             const packageId = document.getElementById('couponPackageId').value;
             const vendorId = document.getElementById('couponVendorId').value;
-
-            if (!code || !packageId || !vendorId) {
-                showToast('Code, package and vendor are all required', 'error');
-                return;
-            }
-
+            if (!code || !packageId || !vendorId) { showToast('Code, package and vendor are all required', 'error'); return; }
             try {
-                const res = await fetch('/api/admin/coupons/generate', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ code, packageId, vendorId })
-                });
+                const res = await fetch('/api/admin/coupons/generate', { method: 'POST', headers, body: JSON.stringify({ code, packageId, vendorId }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) {
@@ -1401,34 +1202,25 @@
             } catch (err) { showToast('Error generating coupon', 'error'); }
         }
 
-        // ═══════════════════════════════════════
         // ── SPONSORED POSTS ──
-        // ═══════════════════════════════════════
         async function loadPosts() {
             try {
                 const res = await fetch('/api/admin/sponsored-posts', { headers });
                 const posts = await res.json();
-
                 if (!res.ok || !posts.length) {
-                    document.getElementById('postsList').innerHTML = `
-                        <div class="empty-state"><div class="empty-icon">📢</div><div class="empty-text">No posts yet</div></div>`;
+                    document.getElementById('postsList').innerHTML = `<div class="empty-state"><div class="empty-icon">📢</div><div class="empty-text">No posts yet</div></div>`;
                     return;
                 }
-
                 document.getElementById('postsList').innerHTML = posts.map(p => `
                     <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
                             <div style="flex:1;">
                                 <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:13px;">${p.title}</div>
-                                <div style="font-size:11px; color:var(--muted); margin-top:3px;">
-                                    ${new Date(p.taskDate).toLocaleDateString()} &nbsp;·&nbsp; ${p.platform.toUpperCase()}
-                                </div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:3px;">${new Date(p.taskDate).toLocaleDateString()} &nbsp;·&nbsp; ${p.platform.toUpperCase()}</div>
                             </div>
                             <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                                 <span class="pill ${p.status === 'active' ? 'pill-green' : 'pill-red'}">${p.status.toUpperCase()}</span>
-                                <button class="btn btn-sm ${p.status === 'active' ? 'btn-red' : 'btn-green'}" onclick="togglePost('${p._id}')">
-                                    ${p.status === 'active' ? 'Deactivate' : 'Activate'}
-                                </button>
+                                <button class="btn btn-sm ${p.status === 'active' ? 'btn-red' : 'btn-green'}" onclick="togglePost('${p._id}')">${p.status === 'active' ? 'Deactivate' : 'Activate'}</button>
                                 <button class="btn btn-sm btn-red" onclick="deletePost('${p._id}')">Delete</button>
                             </div>
                         </div>
@@ -1442,24 +1234,12 @@
             const mediaUrl = document.getElementById('postMediaUrl').value.trim();
             const platform = document.getElementById('postPlatform').value;
             const taskDate = document.getElementById('postTaskDate').value;
-
-            if (!title || !content || !platform || !taskDate) {
-                showToast('Title, content, platform and date are required', 'error');
-                return;
-            }
-
+            if (!title || !content || !platform || !taskDate) { showToast('Title, content, platform and date are required', 'error'); return; }
             try {
-                const res = await fetch('/api/admin/sponsored-posts', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ title, content, mediaUrl, platform, taskDate })
-                });
+                const res = await fetch('/api/admin/sponsored-posts', { method: 'POST', headers, body: JSON.stringify({ title, content, mediaUrl, platform, taskDate }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    ['postTitle','postContent','postMediaUrl','postTaskDate'].forEach(id => document.getElementById(id).value = '');
-                    loadPosts();
-                }
+                if (res.ok) { ['postTitle','postContent','postMediaUrl','postTaskDate'].forEach(id => document.getElementById(id).value = ''); loadPosts(); }
             } catch (err) { showToast('Error creating post', 'error'); }
         }
 
@@ -1482,20 +1262,15 @@
             } catch (err) { showToast('Error deleting post', 'error'); }
         }
 
-        // ═══════════════════════════════════════
         // ── ANNOUNCEMENTS ──
-        // ═══════════════════════════════════════
         async function loadAnnouncements() {
             try {
                 const res = await fetch('/api/admin/announcements', { headers });
                 const announcements = await res.json();
-
                 if (!res.ok || !announcements.length) {
-                    document.getElementById('announcementsList').innerHTML = `
-                        <div class="empty-state"><div class="empty-icon">📰</div><div class="empty-text">No announcements yet</div></div>`;
+                    document.getElementById('announcementsList').innerHTML = `<div class="empty-state"><div class="empty-icon">📰</div><div class="empty-text">No announcements yet</div></div>`;
                     return;
                 }
-
                 document.getElementById('announcementsList').innerHTML = announcements.map(a => `
                     <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -1516,22 +1291,12 @@
         async function createAnnouncement() {
             const title = document.getElementById('announcementTitle').value.trim();
             const message = document.getElementById('announcementMessage').value.trim();
-
             if (!title || !message) { showToast('Title and message are required', 'error'); return; }
-
             try {
-                const res = await fetch('/api/admin/announcements', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ title, message })
-                });
+                const res = await fetch('/api/admin/announcements', { method: 'POST', headers, body: JSON.stringify({ title, message }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
-                if (res.ok) {
-                    document.getElementById('announcementTitle').value = '';
-                    document.getElementById('announcementMessage').value = '';
-                    loadAnnouncements();
-                }
+                if (res.ok) { document.getElementById('announcementTitle').value = ''; document.getElementById('announcementMessage').value = ''; loadAnnouncements(); }
             } catch (err) { showToast('Error posting announcement', 'error'); }
         }
 
@@ -1545,9 +1310,7 @@
             } catch (err) { showToast('Error deleting announcement', 'error'); }
         }
 
-        // ═══════════════════════════════════════
         // ── WITHDRAWALS ──
-        // ═══════════════════════════════════════
         function searchWithdrawalsByUser() {
             const query = document.getElementById('withdrawalUserSearch').value.trim();
             if (!query) { loadWithdrawals(); return; }
@@ -1560,45 +1323,20 @@
                 if (status) url += `status=${status}&`;
                 if (type) url += `type=${type}&`;
                 if (username) url += `username=${encodeURIComponent(username)}&`;
-
                 const res = await fetch(url, { headers });
                 const withdrawals = await res.json();
-
                 if (!res.ok) return;
-
                 document.getElementById('withdrawalsTableBody').innerHTML = withdrawals.length
                     ? withdrawals.map(w => {
-                        const statusPill = {
-                            pending: 'pill-gold',
-                            approved: 'pill-blue',
-                            paid: 'pill-green',
-                            rejected: 'pill-red'
-                        }[w.status] || 'pill-muted';
-
+                        const statusPill = { pending: 'pill-gold', approved: 'pill-blue', paid: 'pill-green', rejected: 'pill-red' }[w.status] || 'pill-muted';
                         const actions = w.status === 'pending'
-                            ? `<div class="action-row">
-                                <button class="btn btn-sm btn-blue" onclick="approveWithdrawal('${w._id}')">Approve</button>
-                                <button class="btn btn-sm btn-red" onclick="openRejectModal('${w._id}')">Reject</button>
-                               </div>`
+                            ? `<div class="action-row"><button class="btn btn-sm btn-blue" onclick="approveWithdrawal('${w._id}')">Approve</button><button class="btn btn-sm btn-red" onclick="openRejectModal('${w._id}')">Reject</button></div>`
                             : w.status === 'approved'
                             ? `<button class="btn btn-sm btn-green" onclick="markPaid('${w._id}')">Mark Paid</button>`
                             : `<span style="color:var(--muted); font-size:12px;">—</span>`;
-
-                        // Row background highlight based on status
-                        const rowBg = {
-                            pending: 'background: rgba(251,191,36,0.06);',
-                            approved: 'background: rgba(59,130,246,0.06);',
-                            paid: 'background: rgba(22,199,132,0.06);',
-                            rejected: 'background: rgba(239,68,68,0.06);'
-                        }[w.status] || '';
-
-                        const adminNote = w.adminNote
-                            ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Note: ${w.adminNote}</div>`
-                            : '';
-                        const payRef = w.paymentReference
-                            ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Ref: ${w.paymentReference}</div>`
-                            : '';
-
+                        const rowBg = { pending: 'background: rgba(251,191,36,0.06);', approved: 'background: rgba(59,130,246,0.06);', paid: 'background: rgba(22,199,132,0.06);', rejected: 'background: rgba(239,68,68,0.06);' }[w.status] || '';
+                        const adminNote = w.adminNote ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Note: ${w.adminNote}</div>` : '';
+                        const payRef = w.paymentReference ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Ref: ${w.paymentReference}</div>` : '';
                         return `
                         <tr style="${rowBg}">
                             <td style="color:var(--muted);">${new Date(w.createdAt).toLocaleDateString()}</td>
@@ -1627,11 +1365,7 @@
         async function markPaid(id) {
             const ref = prompt('Enter payment reference (optional):') || '';
             try {
-                const res = await fetch(`/api/admin/withdrawals/${id}/paid`, {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify({ paymentReference: ref })
-                });
+                const res = await fetch(`/api/admin/withdrawals/${id}/paid`, { method: 'PUT', headers, body: JSON.stringify({ paymentReference: ref }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) loadWithdrawals();
@@ -1647,28 +1381,19 @@
         async function confirmReject() {
             const id = document.getElementById('rejectWithdrawalId').value;
             const reason = document.getElementById('rejectReason').value.trim();
-
             if (!reason) { showToast('Please provide a rejection reason', 'error'); return; }
-
             try {
-                const res = await fetch(`/api/admin/withdrawals/${id}/reject`, {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify({ reason })
-                });
+                const res = await fetch(`/api/admin/withdrawals/${id}/reject`, { method: 'PUT', headers, body: JSON.stringify({ reason }) });
                 const data = await res.json();
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) { closeModal('rejectModal'); loadWithdrawals(); }
             } catch (err) { showToast('Rejection failed', 'error'); }
         }
 
-        // ── LOGOUT ──
         function logout() { localStorage.clear(); window.location.href = '/login'; }
 
-        // ── INIT ──
         window.onload = () => {
             loadStats();
-            // Set today's date as default for post date
             document.getElementById('postTaskDate').valueAsDate = new Date();
         };
     </script>

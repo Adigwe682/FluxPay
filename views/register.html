@@ -118,7 +118,6 @@
             opacity: 0.6;
         }
 
-        /* Brand */
         .brand-block {
             text-align: center;
             margin-bottom: 28px;
@@ -167,7 +166,6 @@
             color: var(--muted);
         }
 
-        /* Perks */
         .perks {
             display: flex;
             gap: 8px;
@@ -204,7 +202,6 @@
             margin-top: 2px;
         }
 
-        /* Form */
         .form-group {
             margin-bottom: 18px;
             position: relative;
@@ -222,6 +219,11 @@
             margin-bottom: 8px;
         }
 
+        /* Password input wrapper */
+        .input-wrap {
+            position: relative;
+        }
+
         .classy-input {
             width: 100%;
             background: var(--input-bg);
@@ -235,6 +237,10 @@
             outline: none;
         }
 
+        .classy-input.has-toggle {
+            padding-right: 48px;
+        }
+
         .classy-input::placeholder { color: rgba(255,255,255,0.15); }
 
         .classy-input:focus {
@@ -242,6 +248,23 @@
             background: rgba(0,232,150,0.03);
             box-shadow: 0 0 0 3px rgba(0,232,150,0.07);
         }
+
+        /* Eye toggle button */
+        .toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 16px;
+            padding: 4px;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .toggle-pw:hover { color: var(--green); }
 
         .input-hint {
             font-family: 'Space Mono', monospace;
@@ -251,7 +274,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* Password strength */
         .password-strength { margin-top: 8px; display: none; }
 
         .strength-bar {
@@ -276,7 +298,6 @@
             letter-spacing: 1px;
         }
 
-        /* Button */
         .action-btn {
             width: 100%;
             background: var(--green);
@@ -357,7 +378,6 @@
 
         .auth-footer a:hover { color: var(--green-bright); }
 
-        /* Toast */
         .toast-container {
             position: fixed;
             top: 24px;
@@ -413,7 +433,6 @@
                 <div class="brand-tagline">Create Your Earner Account</div>
             </div>
 
-            <!-- Perks pills -->
             <div class="perks">
                 <div class="perk-pill">
                     <div class="perk-pill-icon">💰</div>
@@ -451,7 +470,10 @@
 
                 <div class="form-group">
                     <label class="form-label" for="password">Password</label>
-                    <input type="password" id="password" class="classy-input" placeholder="Min. 6 characters" required autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
+                    <div class="input-wrap">
+                        <input type="password" id="password" class="classy-input has-toggle" placeholder="Min. 6 characters" required autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
+                        <button type="button" class="toggle-pw" onclick="togglePassword('password', this)" tabindex="-1">👁</button>
+                    </div>
                     <div class="password-strength" id="passwordStrength">
                         <div class="strength-bar">
                             <div class="strength-fill" id="strengthFill"></div>
@@ -484,6 +506,17 @@
             container.appendChild(toast);
             setTimeout(() => toast.classList.add('show'), 50);
             setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 4000);
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁';
+            }
         }
 
         function checkPasswordStrength(value) {
