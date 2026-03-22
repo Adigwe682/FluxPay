@@ -718,7 +718,7 @@ exports.sendReminderEmails = async (req, res) => {
             try {
                 await sendEmail({
                     to: user.email,
-                    subject: '🚨 Don\'t Miss Out — Activate Your FluxPay Package Now!',
+                    subject: `${user.username}, your FluxPay account needs attention`,
                     fromName: 'FluxPay',
                     html: `
                         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; background: #0d1417; color: #ffffff;">
@@ -727,64 +727,38 @@ exports.sendReminderEmails = async (req, res) => {
                                 <h1 style="font-size: 32px; margin: 0; letter-spacing: 4px;">FLUX<span style="color: #00ff87;">PAY</span></h1>
                             </div>
 
-                            <div style="background: rgba(255,59,59,0.08); border: 1px solid rgba(255,59,59,0.3); border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 24px;">
-                                <p style="color: #ff6b6b; font-size: 16px; font-weight: 700; margin: 0;">⚠️ Your Account Is Not Yet Active!</p>
-                            </div>
-
-                            <h2 style="color: #00ff87; font-size: 22px;">Hi ${user.username}, you're missing out! 😢</h2>
+                            <h2 style="color: #00ff87; font-size: 22px;">Hi ${user.username}, you are missing out!</h2>
                             
                             <p style="color: #ccc; line-height: 1.8; margin-bottom: 16px;">
-                                You created a FluxPay account but you haven't activated a package yet. 
-                                While you're waiting, <strong style="color: #fff;">other users are already earning ROI</strong> and getting paid every 31 days!
+                                You created a FluxPay account but you have not yet activated a package. 
+                                While you are waiting, <strong style="color: #fff;">other users are already earning ROI</strong> and getting paid every 31 days!
                             </p>
 
-                            <div style="background: rgba(0,255,135,0.06); border: 1px solid rgba(0,255,135,0.2); border-radius: 10px; padding: 20px; margin-bottom: 24px;">
-                                <p style="color: #00ff87; font-weight: 700; margin: 0 0 12px 0; font-size: 15px;">💰 What you're missing:</p>
-                                <ul style="color: #ccc; line-height: 2.2; margin: 0; padding-left: 20px;">
-                                    <li>Silver Package — Invest ₦100,000 → Earn ₦20,000 ROI in 31 days</li>
-                                    <li>Gold Package — Invest ₦200,000 → Earn ₦40,000 ROI in 31 days</li>
-                                    <li>Premium Package — Invest ₦350,000 → Earn ₦70,000 ROI in 31 days</li>
+                            <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin: 24px 0; border-left: 4px solid #00ff87;">
+                                <p style="margin: 0; color: #ccc;">Here is what you are missing:</p>
+                                <ul style="color: #ccc; line-height: 2; margin-top: 10px;">
+                                    <li>Silver Package — Invest ₦100,000 and earn ₦20,000 ROI in 31 days</li>
+                                    <li>Gold Package — Invest ₦200,000 and earn ₦40,000 ROI in 31 days</li>
+                                    <li>Premium Package — Invest ₦350,000 and earn ₦70,000 ROI in 31 days</li>
                                     <li>Your capital is returned safely after 5 months</li>
                                 </ul>
                             </div>
 
-                            <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin-bottom: 24px;">
-                                <p style="color: #fff; font-weight: 700; margin: 0 0 14px 0;">🚀 How to get started in 3 easy steps:</p>
-                                <div style="display: flex; flex-direction: column; gap: 10px;">
-                                    <div style="display: flex; align-items: center; gap: 12px;">
-                                        <div style="width: 28px; height: 28px; background: rgba(0,255,135,0.15); border: 1px solid rgba(0,255,135,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00ff87; font-weight: 700; font-size: 13px; flex-shrink: 0;">1</div>
-                                        <p style="color: #ccc; margin: 0;">Make payment for your preferred package and <strong style="color: #fff;">DM us on WhatsApp</strong></p>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 12px;">
-                                        <div style="width: 28px; height: 28px; background: rgba(0,255,135,0.15); border: 1px solid rgba(0,255,135,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00ff87; font-weight: 700; font-size: 13px; flex-shrink: 0;">2</div>
-                                        <p style="color: #ccc; margin: 0;">Receive your <strong style="color: #fff;">unique coupon code</strong> and activate it on your dashboard</p>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 12px;">
-                                        <div style="width: 28px; height: 28px; background: rgba(0,255,135,0.15); border: 1px solid rgba(0,255,135,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00ff87; font-weight: 700; font-size: 13px; flex-shrink: 0;">3</div>
-                                        <p style="color: #ccc; margin: 0;">Complete your <strong style="color: #fff;">daily sponsored task</strong> and watch your ROI grow!</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div style="background: rgba(255,216,77,0.06); border: 1px solid rgba(255,216,77,0.2); border-radius: 10px; padding: 16px; margin-bottom: 24px; text-align: center;">
-                                <p style="color: #ffd84d; font-weight: 700; font-size: 15px; margin: 0 0 6px 0;">🔥 People are already receiving ROI!</p>
-                                <p style="color: #ccc; font-size: 13px; margin: 0;">Don't be left out. Every day you wait is a day you're not earning.</p>
-                            </div>
-
-                            <div style="text-align: center; margin-bottom: 24px;">
-                                <a href="https://fluxpay-live.up.railway.app/dashboard" 
-                                   style="display: inline-block; background: #00ff87; color: #000; font-weight: 800; font-size: 14px; letter-spacing: 2px; text-decoration: none; padding: 14px 36px; border-radius: 10px; text-transform: uppercase;">
-                                    ACTIVATE MY PACKAGE NOW
-                                </a>
+                            <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin-bottom: 24px; border-left: 4px solid #ffd84d;">
+                                <p style="margin: 0; color: #ccc;">How to get started in 3 easy steps:</p>
+                                <ol style="color: #ccc; line-height: 2; margin-top: 10px; padding-left: 18px;">
+                                    <li>Make payment for your preferred package and DM us on WhatsApp</li>
+                                    <li>Receive your unique coupon code and activate it on your dashboard</li>
+                                    <li>Complete your daily sponsored task and watch your ROI grow</li>
+                                </ol>
                             </div>
 
                             <p style="color: #ccc; line-height: 1.7;">
-                                Questions? Simply reply to this email or contact us on WhatsApp and we'll guide you through the process.
+                                If you have any questions, simply reply to this email and we will be happy to help.
                             </p>
 
                             <p style="color: #ccc; margin-top: 16px;">
-                                Don't miss out,<br>
-                                <strong style="color: #fff;">The FluxPay Team</strong>
+                                The FluxPay Team
                             </p>
 
                             <hr style="border: none; border-top: 1px solid #2a3a40; margin: 24px 0;">
