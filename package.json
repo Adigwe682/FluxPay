@@ -1,5 +1,5 @@
 {
-  "name": "rasterli",
+  "name": "fluxpay",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
@@ -16,6 +16,7 @@
     "dotenv": "^17.2.4",
     "express": "^5.2.1",
     "express-rate-limit": "^8.2.1",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.1",
     "node-cron": "^4.2.1",

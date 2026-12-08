@@ -37,8 +37,9 @@ exports.login = async (req, res) => {
             return res.status(400).json({ message: "Please enter your credentials" });
         }
 
+        // Exact match on the stored lowercase form — no regex built from user input
         const foundUser = await User.findOne({ 
-            email: { $regex: new RegExp("^" + email.toLowerCase().trim() + "$", "i") } 
+            email: email.toLowerCase().trim()
         });
 
         if (!foundUser) {
@@ -80,12 +81,13 @@ exports.register = async (req, res) => {
             return res.status(400).json({ message: "All fields are required" });
         }
 
+        // Case-insensitive uniqueness check via collation — no regex from user input
         const existingUser = await User.findOne({ 
             $or: [
-                { email: { $regex: new RegExp("^" + email.toLowerCase().trim() + "$", "i") } },
-                { username: { $regex: new RegExp("^" + username.toLowerCase().trim() + "$", "i") } }
+                { email: email.toLowerCase().trim() },
+                { username: username.trim() }
             ] 
-        });
+        }).collation({ locale: 'en', strength: 2 });
 
         if (existingUser) {
             return res.status(400).json({ message: "Username or Email already exists" });
@@ -158,7 +160,7 @@ exports.forgotPassword = async (req, res) => {
         }
 
         const user = await User.findOne({ 
-            email: { $regex: new RegExp("^" + email.toLowerCase().trim() + "$", "i") } 
+            email: email.toLowerCase().trim()
         });
 
         if (!user) {

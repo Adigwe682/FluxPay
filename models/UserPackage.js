@@ -26,6 +26,7 @@ const userPackageSchema = new mongoose.Schema({
     
     // ROI tracking
     daysCompleted: { type: Number, default: 1 },    // auto-advances every midnight via cron
+    lastAdvancedAt: { type: Date, default: null },  // last time daysCompleted was ticked (idempotent catch-up)
     tasksCompleted: { type: Number, default: 0 },   // only increments when user completes a task
     roiAccrued: { type: Number, default: 0 },
     roiWithdrawn: { type: Boolean, default: false },

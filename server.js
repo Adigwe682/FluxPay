@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const path = require('path');
+const helmet = require('helmet');
 const { startCronJobs } = require('./cronJobs');
 
 // Load environment variables
@@ -9,9 +10,32 @@ dotenv.config();
 
 const app = express();
 
+// ── SECURITY HEADERS (helmet) ──
+// Views use inline scripts/styles and Google Fonts; media can be external URLs.
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com"],
+            imgSrc: ["'self'", "data:", "https:"],
+            connectSrc: ["'self'"],
+            objectSrc: ["'none'"],
+            frameAncestors: ["'none'"],
+            baseUri: ["'self'"],
+            formAction: ["'self'"]
+        }
+    },
+    crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
+
+// Behind Render's proxy — required for correct client IPs (rate limiting)
+app.set('trust proxy', 1);
+
 // ── MIDDLEWARE ──
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ── DATABASE CONNECTION ──
@@ -48,15 +72,20 @@ app.get('/dashboard', (req, res) => {
 });
 
 // ── ADMIN — SECRET URL (set ADMIN_PATH in .env) ──
-// e.g. ADMIN_PATH=8046b0971cf2  →  yoursite.com/8046b0971cf2
-// Anyone visiting /admin gets a 404
+// e.g. ADMIN_PATH=a8f3k29d01bc  →  yoursite.com/a8f3k29d01bc
+// Anyone visiting /admin gets a 404. If ADMIN_PATH is unset, the admin
+// panel is completely disabled (no hardcoded fallback — repo is public).
 app.get('/admin', (req, res) => {
     res.status(404).json({ message: 'Route not found' });
 });
 
-app.get(`/${process.env.ADMIN_PATH || '8046b0971cf2'}`, (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'admin.html'));
-});
+if (process.env.ADMIN_PATH) {
+    app.get(`/${process.env.ADMIN_PATH}`, (req, res) => {
+        res.sendFile(path.join(__dirname, 'views', 'admin.html'));
+    });
+} else {
+    console.warn('⚠️ ADMIN_PATH not set — admin panel disabled');
+}
 
 // ── 404 HANDLER ──
 app.use((req, res) => {
