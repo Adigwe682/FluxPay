@@ -5,411 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | FluxPay</title>
     <link rel="stylesheet" href="/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        :root {
-            --green: #00e896;
-            --green-bright: #00ffaa;
-            --green-dim: rgba(0,232,150,0.08);
-            --bg: #030608;
-            --card-bg: #080f12;
-            --card-bg2: #0d1820;
-            --border: rgba(255,255,255,0.06);
-            --border-green: rgba(0,232,150,0.2);
-            --text: #f0f4f8;
-            --muted: rgba(255,255,255,0.35);
-            --input-bg: #0a1520;
-        }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            background: var(--bg);
-            font-family: 'DM Sans', sans-serif;
-            overflow-y: auto;
-            position: relative;
-        }
-
-        /* Rich background layers */
-        .bg-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Diagonal grid */
-        .bg-layer::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(0,232,150,0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,232,150,0.025) 1px, transparent 1px);
-            background-size: 52px 52px;
-            animation: gridDrift 25s linear infinite;
-        }
-
-        @keyframes gridDrift {
-            0% { transform: translateY(0) translateX(0); }
-            100% { transform: translateY(52px) translateX(0); }
-        }
-
-        /* Corner glows */
-        .glow-tr {
-            position: fixed;
-            width: 500px; height: 500px;
-            background: radial-gradient(circle, rgba(0,232,150,0.08) 0%, transparent 65%);
-            top: -150px; right: -100px;
-            pointer-events: none;
-            z-index: 0;
-            animation: breathe 7s ease-in-out infinite;
-        }
-        .glow-bl {
-            position: fixed;
-            width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(0,150,232,0.06) 0%, transparent 65%);
-            bottom: -100px; left: -80px;
-            pointer-events: none;
-            z-index: 0;
-            animation: breathe 9s ease-in-out infinite reverse;
-        }
-        @keyframes breathe {
-            0%,100% { opacity: 0.7; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.08); }
-        }
-
-        /* Floating particles */
-        .particle {
-            position: fixed;
-            width: 2px; height: 2px;
-            background: var(--green);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0;
-            animation: floatUp linear infinite;
-        }
-        @keyframes floatUp {
-            0% { opacity: 0; transform: translateY(100vh) scale(0); }
-            10% { opacity: 0.4; }
-            90% { opacity: 0.1; }
-            100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
-        }
-
-        /* Wrapper */
-        .auth-wrapper {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 440px;
-            animation: riseIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        @keyframes riseIn {
-            from { opacity: 0; transform: translateY(40px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* Card */
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 44px 40px 36px;
-            position: relative;
-            overflow: hidden;
-            box-shadow:
-                0 0 0 1px rgba(0,232,150,0.04),
-                0 32px 64px rgba(0,0,0,0.7),
-                0 0 120px rgba(0,232,150,0.04),
-                inset 0 1px 0 rgba(255,255,255,0.04);
-        }
-
-        /* Top accent line */
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 10%; right: 10%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--green), transparent);
-            opacity: 0.6;
-        }
-
-        /* Inner card glow */
-        .card::after {
-            content: '';
-            position: absolute;
-            top: -60px; left: 50%;
-            transform: translateX(-50%);
-            width: 200px; height: 120px;
-            background: radial-gradient(ellipse, rgba(0,232,150,0.07) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        /* Brand */
-        .brand-block {
-            text-align: center;
-            margin-bottom: 36px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .brand-icon {
-            width: 52px; height: 52px;
-            background: linear-gradient(135deg, rgba(0,232,150,0.15), rgba(0,232,150,0.05));
-            border: 1px solid var(--border-green);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 16px;
-            font-family: 'Syne', sans-serif;
-            font-weight: 800;
-            font-size: 22px;
-            color: var(--green);
-            box-shadow: 0 0 20px rgba(0,232,150,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
-        }
-
-        .brand {
-            font-family: 'Syne', sans-serif;
-            font-size: 30px;
-            font-weight: 800;
-            letter-spacing: 5px;
-            color: var(--text);
-        }
-
-        .brand span { color: var(--green); }
-
-        .brand-divider {
-            width: 36px; height: 2px;
-            background: linear-gradient(90deg, var(--green), transparent);
-            margin: 10px auto 8px;
-            border-radius: 2px;
-        }
-
-        .brand-tagline {
-            font-family: 'Space Mono', monospace;
-            font-size: 10px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        /* Form */
-        .form-group {
-            margin-bottom: 20px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .form-label {
-            display: block;
-            font-family: 'Space Mono', monospace;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        .input-wrap {
-            position: relative;
-        }
-
-        .classy-input {
-            width: 100%;
-            background: var(--input-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 18px;
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
-            transition: all 0.25s ease;
-            outline: none;
-        }
-
-        .classy-input::placeholder { color: rgba(255,255,255,0.15); }
-
-        .classy-input:focus {
-            border-color: var(--green);
-            background: rgba(0,232,150,0.03);
-            box-shadow: 0 0 0 3px rgba(0,232,150,0.07), 0 0 20px rgba(0,232,150,0.05);
-        }
-
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+        /* ── Login page specifics ─────────────────────────── */
         .forgot-row {
-            text-align: right;
-            margin-top: 8px;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 9px;
         }
-
         .forgot-link {
-            font-family: 'Space Mono', monospace;
-            font-size: 10px;
-            letter-spacing: 1px;
-            color: var(--muted);
-            text-decoration: none;
-            cursor: pointer;
-            transition: color 0.2s;
             background: none;
             border: none;
+            padding: 0;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.2s ease;
         }
-
         .forgot-link:hover { color: var(--green); }
 
-        /* Button */
-        .action-btn {
-            width: 100%;
-            background: var(--green);
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            padding: 15px;
-            font-family: 'Syne', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            margin-top: 10px;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-        }
-
-        .action-btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent 60%);
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        .action-btn:hover:not(:disabled) {
-            background: var(--green-bright);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0,232,150,0.35), 0 0 60px rgba(0,232,150,0.1);
-        }
-
-        .action-btn:hover::before { opacity: 1; }
-
-        .action-btn:active:not(:disabled) { transform: translateY(0); }
-
-        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
-
-        .btn-loading { display: inline-flex; align-items: center; gap: 8px; }
-
-        .spinner {
-            width: 14px; height: 14px;
-            border: 2px solid rgba(0,0,0,0.25);
-            border-top-color: #000;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* Stats bar */
-        .stats-bar {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 28px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
-            position: relative;
-            z-index: 1;
-        }
-
-        .stat-item { text-align: center; flex: 1; }
-
-        .stat-item:not(:last-child) {
-            border-right: 1px solid var(--border);
-        }
-
-        .stat-value {
-            font-family: 'Syne', sans-serif;
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--green);
-            letter-spacing: -0.5px;
-        }
-
-        .stat-label {
-            font-family: 'Space Mono', monospace;
-            font-size: 9px;
-            color: var(--muted);
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            margin-top: 3px;
-        }
-
-        /* Footer */
-        .auth-footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 13px;
-            color: var(--muted);
-            position: relative;
-            z-index: 1;
-        }
-
-        .auth-footer a {
-            color: var(--green);
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.2s;
-        }
-
-        .auth-footer a:hover { color: var(--green-bright); }
-
-        /* Toast */
-        .toast-container {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .custom-toast {
-            background: var(--card-bg2);
-            color: var(--text);
-            padding: 14px 18px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border: 1px solid var(--border);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-            transform: translateX(130%);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            font-size: 13px;
-            max-width: 320px;
-            min-width: 260px;
-        }
-
-        .custom-toast.show { transform: translateX(0); }
-        .toast-success { border-left: 3px solid var(--green); }
-        .toast-error { border-left: 3px solid #ff4444; }
-        .toast-info { border-left: 3px solid #3b82f6; }
-        .toast-icon { font-size: 15px; flex-shrink: 0; }
-
-        /* Mobile */
-        @media (max-width: 480px) {
-            .card { padding: 32px 24px 28px; border-radius: 20px; }
-            .brand { font-size: 26px; }
-        }
+        .form-panel .form-group:last-of-type { margin-bottom: 22px; }
     </style>
 </head>
 <body>
@@ -418,56 +37,91 @@
     <div class="glow-bl"></div>
     <div id="toastContainer" class="toast-container"></div>
 
-    <div class="auth-wrapper">
-        <div class="card">
-            <div class="brand-block">
+    <div class="auth-shell">
+        <aside class="brand-panel">
+            <div class="brand-head">
                 <div class="brand-icon">F</div>
                 <div class="brand">FLUX<span>PAY</span></div>
-                <div class="brand-divider"></div>
-                <div class="brand-tagline">Task-Based ROI Platform</div>
             </div>
 
-            <form id="loginForm">
-                <div class="form-group">
-                    <label class="form-label" for="loginEmail">Email Address</label>
-                    <div class="input-wrap">
-                        <input type="email" id="loginEmail" class="classy-input" placeholder="you@example.com" required autocomplete="email">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="loginPassword">Password</label>
-                    <div class="input-wrap" style="position:relative;">
-                        <input type="password" id="loginPassword" class="classy-input" placeholder="••••••••" required autocomplete="current-password" style="padding-right:48px;">
-                        <button type="button" onclick="togglePassword('loginPassword', this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.3);font-size:16px;line-height:1;">👁</button>
-                    </div>
-                    <div class="forgot-row">
-                        <button type="button" onclick="handleForgotPassword()" class="forgot-link">Forgot Password?</button>
-                    </div>
-                </div>
-
-                <button type="submit" id="loginBtn" class="action-btn">Login to Account</button>
-            </form>
-
-            <div class="stats-bar">
-                <div class="stat-item">
-                    <div class="stat-value">20%</div>
-                    <div class="stat-label">ROI</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">31</div>
-                    <div class="stat-label">Days</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">5mo</div>
-                    <div class="stat-label">Capital</div>
-                </div>
+            <div class="brand-copy">
+                <span class="eyebrow">Task-Based ROI Platform</span>
+                <h1>Small tasks.<br><em>Real returns.</em><br>Every single day.</h1>
+                <p class="brand-sub">Complete your daily task, grow your capital and withdraw on a clear published schedule — all from one secure dashboard.</p>
+                <ul class="benefit-list">
+                    <li>
+                        <span class="b-ico">✅</span>
+                        <div>
+                            <strong>Earn from tasks you complete</strong>
+                            <small>Payouts come only from real daily work.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">📅</span>
+                        <div>
+                            <strong>Clear 31-day cycle</strong>
+                            <small>You always know exactly when earnings unlock.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">🔐</span>
+                        <div>
+                            <strong>Capital protected until maturity</strong>
+                            <small>Locked safely for the full 5-month term.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">🛡️</span>
+                        <div>
+                            <strong>Secure by design</strong>
+                            <small>Encrypted sessions and rate-limited logins.</small>
+                        </div>
+                    </li>
+                </ul>
             </div>
-        </div>
 
-        <p class="auth-footer">
-            Don't have an account? <a href="/register">Create Account</a>
-        </p>
+            <div class="brand-foot">
+                <div class="foot-stat"><b>20%</b><span>ROI</span></div>
+                <div class="foot-stat"><b>31</b><span>Days</span></div>
+                <div class="foot-stat"><b>5mo</b><span>Capital</span></div>
+            </div>
+        </aside>
+
+        <main class="form-panel">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-eyebrow">Welcome back</div>
+                    <h2>Login to your account</h2>
+                    <p class="card-sub">Enter your details to reach your FluxPay dashboard.</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email Address</label>
+                        <div class="input-wrap">
+                            <input type="email" id="loginEmail" class="classy-input" placeholder="you@example.com" required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="loginPassword" class="classy-input" placeholder="••••••••" required autocomplete="current-password" style="padding-right:46px;">
+                            <button type="button" class="toggle-pw" onclick="togglePassword('loginPassword', this)" aria-label="Show password">👁</button>
+                        </div>
+                        <div class="forgot-row">
+                            <button type="button" onclick="handleForgotPassword()" class="forgot-link">Forgot Password?</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="loginBtn" class="action-btn">Login to Account</button>
+                </form>
+            </div>
+
+            <p class="auth-footer">
+                Don't have an account? <a href="/register">Create Account</a>
+            </p>
+        </main>
     </div>
 
     <!-- Floating particles -->

@@ -5,417 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | FluxPay</title>
     <link rel="stylesheet" href="/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        :root {
-            --green: #00e896;
-            --green-bright: #00ffaa;
-            --bg: #030608;
-            --card-bg: #080f12;
-            --card-bg2: #0d1820;
-            --border: rgba(255,255,255,0.06);
-            --border-green: rgba(0,232,150,0.2);
-            --text: #f0f4f8;
-            --muted: rgba(255,255,255,0.35);
-            --input-bg: #0a1520;
-        }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            background: var(--bg);
-            font-family: 'DM Sans', sans-serif;
-            overflow-y: auto;
-        }
-
-        .bg-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .bg-layer::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(0,232,150,0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,232,150,0.025) 1px, transparent 1px);
-            background-size: 52px 52px;
-            animation: gridDrift 25s linear infinite;
-        }
-
-        @keyframes gridDrift {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(52px); }
-        }
-
-        .glow-tr {
-            position: fixed;
-            width: 500px; height: 500px;
-            background: radial-gradient(circle, rgba(0,232,150,0.08) 0%, transparent 65%);
-            top: -150px; right: -100px;
-            pointer-events: none;
-            z-index: 0;
-            animation: breathe 7s ease-in-out infinite;
-        }
-
-        .glow-bl {
-            position: fixed;
-            width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(0,150,232,0.06) 0%, transparent 65%);
-            bottom: -100px; left: -80px;
-            pointer-events: none;
-            z-index: 0;
-            animation: breathe 9s ease-in-out infinite reverse;
-        }
-
-        @keyframes breathe {
-            0%,100% { opacity: 0.7; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.08); }
-        }
-
-        .auth-wrapper {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 440px;
-            padding: 20px 0;
-            animation: riseIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        @keyframes riseIn {
-            from { opacity: 0; transform: translateY(40px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 40px 40px 36px;
-            position: relative;
-            overflow: hidden;
-            box-shadow:
-                0 0 0 1px rgba(0,232,150,0.04),
-                0 32px 64px rgba(0,0,0,0.7),
-                inset 0 1px 0 rgba(255,255,255,0.04);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 10%; right: 10%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--green), transparent);
-            opacity: 0.6;
-        }
-
-        .brand-block {
-            text-align: center;
-            margin-bottom: 28px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .brand-icon {
-            width: 48px; height: 48px;
-            background: linear-gradient(135deg, rgba(0,232,150,0.15), rgba(0,232,150,0.05));
-            border: 1px solid var(--border-green);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
-            font-family: 'Syne', sans-serif;
-            font-weight: 800;
-            font-size: 20px;
-            color: var(--green);
-            box-shadow: 0 0 20px rgba(0,232,150,0.1);
-        }
-
-        .brand {
-            font-family: 'Syne', sans-serif;
-            font-size: 28px;
-            font-weight: 800;
-            letter-spacing: 5px;
-            color: var(--text);
-        }
-
-        .brand span { color: var(--green); }
-
-        .brand-divider {
-            width: 36px; height: 2px;
-            background: linear-gradient(90deg, var(--green), transparent);
-            margin: 10px auto 8px;
-            border-radius: 2px;
-        }
-
-        .brand-tagline {
-            font-family: 'Space Mono', monospace;
-            font-size: 10px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        .perks {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 26px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .perk-pill {
-            flex: 1;
-            background: rgba(0,232,150,0.04);
-            border: 1px solid rgba(0,232,150,0.1);
-            border-radius: 10px;
-            padding: 10px 8px;
-            text-align: center;
-        }
-
-        .perk-pill-icon { font-size: 16px; margin-bottom: 4px; }
-
-        .perk-pill-value {
-            font-family: 'Syne', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--green);
-            line-height: 1;
-        }
-
-        .perk-pill-label {
-            font-family: 'Space Mono', monospace;
-            font-size: 8px;
-            color: var(--muted);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-top: 2px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .form-label {
-            display: block;
-            font-family: 'Space Mono', monospace;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        /* Password input wrapper */
-        .input-wrap {
-            position: relative;
-        }
-
-        .classy-input {
-            width: 100%;
-            background: var(--input-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 13px 16px;
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
-            transition: all 0.25s ease;
-            outline: none;
-        }
-
-        .classy-input.has-toggle {
-            padding-right: 48px;
-        }
-
-        .classy-input::placeholder { color: rgba(255,255,255,0.15); }
-
-        .classy-input:focus {
-            border-color: var(--green);
-            background: rgba(0,232,150,0.03);
-            box-shadow: 0 0 0 3px rgba(0,232,150,0.07);
-        }
-
-        /* Eye toggle button */
-        .toggle-pw {
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--muted);
-            font-size: 16px;
-            padding: 4px;
-            transition: color 0.2s;
-            line-height: 1;
-        }
-        .toggle-pw:hover { color: var(--green); }
-
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+        /* ── Register page specifics ──────────────────────── */
         .input-hint {
             font-family: 'Space Mono', monospace;
-            font-size: 9px;
+            font-size: 9.5px;
+            letter-spacing: 0.6px;
             color: var(--muted);
-            margin-top: 6px;
-            letter-spacing: 0.5px;
+            margin: 8px 0 0;
+            line-height: 1.6;
         }
 
-        .password-strength { margin-top: 8px; display: none; }
+        .password-strength { display: none; margin-top: 11px; }
 
         .strength-bar {
-            height: 3px;
-            border-radius: 2px;
-            background: var(--border);
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.07);
             overflow: hidden;
-            margin-bottom: 4px;
         }
-
         .strength-fill {
             height: 100%;
-            border-radius: 2px;
-            transition: all 0.3s ease;
-            width: 0%;
+            width: 0;
+            border-radius: 99px;
+            transition: width 0.35s ease, background 0.35s ease;
         }
-
         .strength-text {
+            display: inline-block;
+            margin-top: 7px;
             font-family: 'Space Mono', monospace;
-            font-size: 9px;
-            color: var(--muted);
-            letter-spacing: 1px;
-        }
-
-        .action-btn {
-            width: 100%;
-            background: var(--green);
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            padding: 15px;
-            font-family: 'Syne', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 2px;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            margin-top: 8px;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
         }
-
-        .action-btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent 60%);
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        .action-btn:hover:not(:disabled) {
-            background: var(--green-bright);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0,232,150,0.35);
-        }
-
-        .action-btn:hover::before { opacity: 1; }
-        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
-
-        .btn-loading { display: inline-flex; align-items: center; gap: 8px; }
-
-        .spinner {
-            width: 14px; height: 14px;
-            border: 2px solid rgba(0,0,0,0.25);
-            border-top-color: #000;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         .terms-text {
             font-family: 'Space Mono', monospace;
-            font-size: 9px;
-            color: var(--muted);
-            text-align: center;
-            margin-top: 14px;
-            line-height: 1.7;
+            font-size: 9.5px;
             letter-spacing: 0.5px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .auth-footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 13px;
             color: var(--muted);
-            position: relative;
-            z-index: 1;
+            text-align: center;
+            line-height: 1.9;
+            margin: 18px 0 0;
         }
 
-        .auth-footer a {
-            color: var(--green);
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.2s;
-        }
-
-        .auth-footer a:hover { color: var(--green-bright); }
-
-        .toast-container {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .custom-toast {
-            background: var(--card-bg2);
-            color: var(--text);
-            padding: 14px 18px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border: 1px solid var(--border);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-            transform: translateX(130%);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            font-size: 13px;
-            max-width: 320px;
-            min-width: 260px;
-        }
-
-        .custom-toast.show { transform: translateX(0); }
-        .toast-success { border-left: 3px solid var(--green); }
-        .toast-error { border-left: 3px solid #ff4444; }
-        .toast-info { border-left: 3px solid #3b82f6; }
-        .toast-icon { font-size: 15px; flex-shrink: 0; }
-
-        @media (max-width: 480px) {
-            .card { padding: 32px 22px 28px; }
-            .brand { font-size: 24px; }
-            .perks { flex-direction: column; }
-        }
+        .form-panel .form-group:last-of-type { margin-bottom: 22px; }
     </style>
 </head>
 <body>
@@ -424,75 +60,113 @@
     <div class="glow-bl"></div>
     <div id="toastContainer" class="toast-container"></div>
 
-    <div class="auth-wrapper">
-        <div class="card">
-            <div class="brand-block">
+    <div class="auth-shell">
+        <aside class="brand-panel">
+            <div class="brand-head">
                 <div class="brand-icon">F</div>
                 <div class="brand">FLUX<span>PAY</span></div>
-                <div class="brand-divider"></div>
-                <div class="brand-tagline">Create Your Earner Account</div>
             </div>
 
-            <div class="perks">
-                <div class="perk-pill">
-                    <div class="perk-pill-icon">💰</div>
-                    <div class="perk-pill-value">20%</div>
-                    <div class="perk-pill-label">ROI</div>
-                </div>
-                <div class="perk-pill">
-                    <div class="perk-pill-icon">📅</div>
-                    <div class="perk-pill-value">31</div>
-                    <div class="perk-pill-label">Days</div>
-                </div>
-                <div class="perk-pill">
-                    <div class="perk-pill-icon">🔒</div>
-                    <div class="perk-pill-value">5mo</div>
-                    <div class="perk-pill-label">Capital</div>
-                </div>
-            </div>
-
-            <form id="registerForm">
-                <div class="form-group">
-                    <label class="form-label" for="username">Username</label>
-                    <input type="text" id="username" class="classy-input" placeholder="Choose a username" required autocomplete="username">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="email">Email Address</label>
-                    <input type="email" id="email" class="classy-input" placeholder="you@example.com" required autocomplete="email">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="whatsappNumber">WhatsApp Number</label>
-                    <input type="tel" id="whatsappNumber" class="classy-input" placeholder="+234 800 000 0000" autocomplete="tel">
-                    <p class="input-hint">Optional — for important account notifications</p>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="password">Password</label>
-                    <div class="input-wrap">
-                        <input type="password" id="password" class="classy-input has-toggle" placeholder="Min. 6 characters" required autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
-                        <button type="button" class="toggle-pw" onclick="togglePassword('password', this)" tabindex="-1">👁</button>
-                    </div>
-                    <div class="password-strength" id="passwordStrength">
-                        <div class="strength-bar">
-                            <div class="strength-fill" id="strengthFill"></div>
+            <div class="brand-copy">
+                <span class="eyebrow">Free to join</span>
+                <h1>Start earning<br><em>in minutes.</em></h1>
+                <p class="brand-sub">Create your earner account, activate a package with a verified vendor and begin your daily task streak today.</p>
+                <ul class="benefit-list">
+                    <li>
+                        <span class="b-ico">📈</span>
+                        <div>
+                            <strong>Transparent 20% ROI</strong>
+                            <small>Track every naira live in your dashboard.</small>
                         </div>
-                        <span class="strength-text" id="strengthText"></span>
-                    </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">⚡</span>
+                        <div>
+                            <strong>One task a day</strong>
+                            <small>Share, mark complete, and your counter advances.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">🏦</span>
+                        <div>
+                            <strong>Straight to your bank</strong>
+                            <small>Save your details once, request payout anytime.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">💬</span>
+                        <div>
+                            <strong>Real human support</strong>
+                            <small>WhatsApp help from a real person, not a bot.</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="brand-foot">
+                <div class="foot-stat"><b>20%</b><span>ROI</span></div>
+                <div class="foot-stat"><b>31</b><span>Days</span></div>
+                <div class="foot-stat"><b>5mo</b><span>Capital</span></div>
+            </div>
+        </aside>
+
+        <main class="form-panel">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-eyebrow">Create account</div>
+                    <h2>Your earner account</h2>
+                    <p class="card-sub">Takes less than a minute — no paperwork.</p>
                 </div>
 
-                <button type="submit" id="registerBtn" class="action-btn">Create Account</button>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username</label>
+                        <div class="input-wrap">
+                            <input type="text" id="username" class="classy-input" placeholder="Choose a username" required autocomplete="username">
+                        </div>
+                    </div>
 
-                <p class="terms-text">
-                    By registering you agree to FluxPay's terms of service<br>and disciplined task completion policy.
-                </p>
-            </form>
-        </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <div class="input-wrap">
+                            <input type="email" id="email" class="classy-input" placeholder="you@example.com" required autocomplete="email">
+                        </div>
+                    </div>
 
-        <p class="auth-footer">
-            Already have an account? <a href="/login">Login here</a>
-        </p>
+                    <div class="form-group">
+                        <label class="form-label" for="whatsappNumber">WhatsApp Number</label>
+                        <div class="input-wrap">
+                            <input type="tel" id="whatsappNumber" class="classy-input" placeholder="+234 800 000 0000" autocomplete="tel">
+                        </div>
+                        <p class="input-hint">Optional — for important account notifications</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="password" class="classy-input" placeholder="Min. 6 characters" required autocomplete="new-password" oninput="checkPasswordStrength(this.value)" style="padding-right:46px;">
+                            <button type="button" class="toggle-pw" onclick="togglePassword('password', this)" tabindex="-1" aria-label="Show password">👁</button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+                            <span class="strength-text" id="strengthText"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="registerBtn" class="action-btn">Create Account</button>
+
+                    <p class="terms-text">
+                        By registering you agree to FluxPay's terms of service<br>and disciplined task completion policy.
+                    </p>
+                </form>
+            </div>
+
+            <p class="auth-footer">
+                Already have an account? <a href="/login">Login here</a>
+            </p>
+        </main>
     </div>
 
     <script src="/js/main.js"></script>
