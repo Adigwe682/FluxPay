@@ -14,6 +14,7 @@ router.get('/stats', adminController.getStats);
 router.get('/users', adminController.getAllUsers);
 router.get('/users/search', adminController.searchUser);
 router.get('/users/:id', adminController.getUserById);
+router.get('/users/:id/subscriptions', adminController.getUserSubscriptions);
 
 // --- VENDOR MANAGEMENT ---
 router.get('/vendors', adminController.getVendors);

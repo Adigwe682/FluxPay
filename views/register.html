@@ -120,6 +120,14 @@
 
                 <form id="registerForm">
                     <div class="form-group">
+                        <label class="form-label" for="fullName">Full Name</label>
+                        <div class="input-wrap">
+                            <input type="text" id="fullName" class="classy-input" placeholder="e.g. Adigwe Emmanuel" required autocomplete="name">
+                        </div>
+                        <p class="input-hint">As it should appear on your receipts</p>
+                    </div>
+
+                    <div class="form-group">
                         <label class="form-label" for="username">Username</label>
                         <div class="input-wrap">
                             <input type="text" id="username" class="classy-input" placeholder="Choose a username" required autocomplete="username">
@@ -221,12 +229,14 @@
 
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const fullName = document.getElementById('fullName').value.trim();
             const username = document.getElementById('username').value.trim();
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const whatsappNumber = document.getElementById('whatsappNumber').value.trim();
             const btn = document.getElementById('registerBtn');
 
+            if (!fullName) { showToast("Please enter your full name.", "error"); return; }
             if (password.length < 6) { showToast("Password must be at least 6 characters.", "error"); return; }
 
             btn.innerHTML = `<span class="btn-loading"><span class="spinner"></span> Creating Account...</span>`;
@@ -236,7 +246,7 @@
                 const res = await fetch('/api/auth/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, email, password, whatsappNumber })
+                    body: JSON.stringify({ fullName, username, email, password, whatsappNumber })
                 });
 
                 const data = await res.json();

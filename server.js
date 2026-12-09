@@ -12,11 +12,15 @@ const app = express();
 
 // ── SECURITY HEADERS (helmet) ──
 // Views use inline scripts/styles and Google Fonts; media can be external URLs.
+// scriptSrcAttr must allow 'unsafe-inline': the views are built around inline
+// onclick/oninput handlers (script-src already allows inline <script> blocks, so
+// this does not weaken the policy — input is escaped at render time).
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
             scriptSrc: ["'self'", "'unsafe-inline'"],
+            scriptSrcAttr: ["'unsafe-inline'"],
             styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
             fontSrc: ["'self'", "https://fonts.gstatic.com"],
             imgSrc: ["'self'", "data:", "https:"],
@@ -36,6 +40,17 @@ app.set('trust proxy', 1);
 // ── MIDDLEWARE ──
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+
+// API responses must never be revalidated (ETag 304s break fetch() callers
+// — res.ok is false for 304, which silently aborted admin loaders).
+app.use('/api', (req, res, next) => {
+    delete req.headers['if-none-match'];
+    delete req.headers['if-modified-since'];
+    res.set('Cache-Control', 'no-store');
+    res.set('Pragma', 'no-cache');
+    next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ── DATABASE CONNECTION ──

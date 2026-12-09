@@ -6,183 +6,250 @@
     <title>Admin | FluxPay</title>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        /* FluxPay Admin — premium fintech design system
+           Matches public/css/style.css: #05070b bg, emerald→cyan gradient, Syne/DM Sans/Space Mono.
+           Legacy variable names (--primary-green, --card-bg, --input-bg…) are kept because
+           inline JS styles reference them. */
 
         :root {
-            --primary-green: #00e896;
-            --bg: #060809;
-            --card-bg: #0d1117;
-            --border: rgba(255,255,255,0.07);
-            --text: #f0f0f0;
-            --muted: #6b7280;
-            --gold: #f5c518;
-            --red: #ff4444;
-            --blue: #3b82f6;
-            --input-bg: #111820;
+            --bg: #05070b;
+            --bg-soft: #070c13;
+            --card-bg: #0c121c;
+            --input-bg: #111a27;
+            --border: rgba(148, 163, 184, 0.13);
+            --border-2: rgba(148, 163, 184, 0.26);
+            --text: #e9f0f9;
+            --muted: #8fa0b6;
+            --primary-green: #00e58a;
+            --green-bright: #4dffb8;
+            --accent-2: #00c8ff;
+            --gold: #ffc94d;
+            --red: #ff5f7e;
+            --blue: #00c8ff;
+            --grad: linear-gradient(135deg, #00e58a 0%, #00c8ff 100%);
+            --display: 'Syne', sans-serif;
+            --mono: 'Space Mono', ui-monospace, monospace;
         }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background: var(--bg);
+            background:
+                radial-gradient(1000px 600px at 10% -10%, rgba(0, 229, 138, 0.07), transparent 60%),
+                radial-gradient(900px 550px at 105% 0%, rgba(0, 200, 255, 0.06), transparent 60%),
+                var(--bg);
             color: var(--text);
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
         }
 
+        /* ── Navbar ─────────────────────────────────────────── */
         .navbar {
-            background: rgba(6,8,9,0.95);
+            background: rgba(5, 7, 11, 0.85);
             border-bottom: 1px solid var(--border);
-            padding: 14px 28px;
+            padding: 13px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             position: sticky;
             top: 0;
             z-index: 1000;
-            backdrop-filter: blur(15px);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
         }
 
-        .nav-brand { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 3px; }
-        .nav-brand span { color: var(--primary-green); }
+        .nav-brand {
+            font-family: var(--display);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-brand span { color: var(--text); -webkit-text-fill-color: var(--text); }
 
         .nav-badge {
-            background: rgba(0,232,150,0.1);
+            background: rgba(0, 229, 138, 0.08);
             color: var(--primary-green);
-            border: 1px solid rgba(0,232,150,0.2);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
+            border: 1px solid rgba(0, 229, 138, 0.22);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 10px;
             font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            letter-spacing: 1px;
+            font-family: var(--display);
+            letter-spacing: 1.6px;
         }
 
         .logout-btn {
-            background: rgba(255,68,68,0.1);
+            background: rgba(255, 95, 126, 0.08);
             color: var(--red);
-            border: 1px solid rgba(255,68,68,0.2);
-            padding: 7px 16px;
-            border-radius: 8px;
+            border: 1px solid rgba(255, 95, 126, 0.22);
+            padding: 8px 18px;
+            border-radius: 10px;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             font-family: 'DM Sans', sans-serif;
             transition: all 0.2s;
         }
-        .logout-btn:hover { background: rgba(255,68,68,0.2); }
+        .logout-btn:hover { background: rgba(255, 95, 126, 0.18); transform: translateY(-1px); }
 
-        .admin-layout { display: flex; min-height: calc(100vh - 53px); }
+        /* ── Layout ─────────────────────────────────────────── */
+        .admin-layout { display: flex; min-height: calc(100vh - 55px); }
 
         .sidebar {
-            width: 220px;
-            background: var(--card-bg);
+            width: 232px;
+            background: rgba(7, 12, 19, 0.7);
             border-right: 1px solid var(--border);
             padding: 20px 0;
             flex-shrink: 0;
             position: sticky;
-            top: 53px;
-            height: calc(100vh - 53px);
+            top: 55px;
+            height: calc(100vh - 55px);
             overflow-y: auto;
         }
 
         .sidebar-section { padding: 0 12px; margin-bottom: 6px; }
 
         .sidebar-label {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.8px;
             color: var(--muted);
             text-transform: uppercase;
-            padding: 10px 12px 6px;
-            font-family: 'Syne', sans-serif;
+            padding: 12px 12px 7px;
+            font-family: var(--display);
+            opacity: 0.75;
         }
 
         .sidebar-btn {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
             width: 100%;
-            padding: 9px 12px;
-            border-radius: 8px;
+            padding: 10px 13px;
+            border-radius: 10px;
             background: none;
             border: none;
             color: var(--muted);
             font-family: 'DM Sans', sans-serif;
             font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.18s;
             text-align: left;
+            position: relative;
         }
 
-        .sidebar-btn:hover, .sidebar-btn.active {
-            background: rgba(0,232,150,0.08);
-            color: var(--primary-green);
+        .sidebar-btn:hover { background: rgba(148, 163, 184, 0.07); color: var(--text); }
+
+        .sidebar-btn.active {
+            background: linear-gradient(90deg, rgba(0, 229, 138, 0.14), rgba(0, 200, 255, 0.05));
+            color: var(--green-bright);
+            font-weight: 600;
+        }
+        .sidebar-btn.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--grad);
         }
 
         .sidebar-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
 
-        .main-content { flex: 1; padding: 24px; overflow-y: auto; }
+        .main-content { flex: 1; padding: 26px; overflow-y: auto; min-width: 0; }
 
-        .section { display: none; }
+        .section { display: none; animation: fadeUp 0.3s ease; }
         .section.active { display: block; }
 
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .section-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 20px;
+            font-family: var(--display);
+            font-size: 21px;
             font-weight: 800;
-            margin-bottom: 20px;
+            letter-spacing: -0.01em;
+            margin-bottom: 22px;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
+        /* ── Cards ──────────────────────────────────────────── */
         .card {
-            background: var(--card-bg);
+            background: linear-gradient(180deg, rgba(17, 26, 39, 0.55), rgba(12, 18, 28, 0.9));
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px;
-            transition: border-color 0.2s;
-            margin-bottom: 20px;
+            border-radius: 18px;
+            padding: 24px;
+            transition: border-color 0.25s, transform 0.25s;
+            margin-bottom: 22px;
         }
-        .card:hover { border-color: rgba(0,232,150,0.12); }
+        .card:hover { border-color: rgba(0, 229, 138, 0.18); }
 
         .card-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 12px;
+            font-family: var(--display);
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: 1px;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
             color: var(--muted);
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
+        /* ── Stats ──────────────────────────────────────────── */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
         }
 
         .stat-card {
-            background: var(--card-bg);
+            background: linear-gradient(180deg, rgba(17, 26, 39, 0.7), rgba(12, 18, 28, 0.95));
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
+            border-radius: 16px;
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.25s, transform 0.25s;
         }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--grad);
+            opacity: 0.55;
+        }
+        .stat-card:hover { transform: translateY(-2px); border-color: rgba(0, 229, 138, 0.22); }
 
         .stat-label {
-            font-size: 11px;
+            font-size: 10.5px;
             color: var(--muted);
-            letter-spacing: 1px;
+            letter-spacing: 1.3px;
             text-transform: uppercase;
-            font-family: 'Syne', sans-serif;
-            margin-bottom: 8px;
+            font-family: var(--display);
+            font-weight: 600;
+            margin-bottom: 9px;
         }
 
         .stat-value {
-            font-family: 'Syne', sans-serif;
-            font-size: clamp(18px, 3.5vw, 32px);
+            font-family: var(--display);
+            font-size: clamp(20px, 3vw, 30px);
             font-weight: 800;
-            line-height: 1;
+            line-height: 1.05;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -192,148 +259,185 @@
         .stat-green { color: var(--primary-green); }
         .stat-gold { color: var(--gold); }
         .stat-red { color: var(--red); }
-        .stat-blue { color: var(--blue); }
+        .stat-blue { color: var(--accent-2); }
+        .stat-muted { color: var(--muted); }
 
-        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        /* ── Grids ──────────────────────────────────────────── */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1000px) {
             .two-col, .three-col { grid-template-columns: 1fr; }
             .sidebar { display: none; }
+            .main-content { padding: 18px 14px; }
         }
 
-        .form-group { margin-bottom: 14px; }
+        /* ── Forms ──────────────────────────────────────────── */
+        .form-group { margin-bottom: 15px; }
 
         .form-label {
             display: block;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
             color: var(--muted);
             margin-bottom: 7px;
+            font-family: var(--display);
         }
 
         .classy-input {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 11px;
             padding: 11px 14px;
             color: var(--text);
             font-family: 'DM Sans', sans-serif;
-            font-size: 13px;
+            font-size: 13.5px;
             outline: none;
-            transition: all 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .classy-input::placeholder { color: #3a4550; }
+        .classy-input::placeholder { color: #4b5a6d; }
         .classy-input:focus {
-            border-color: var(--primary-green);
-            background: rgba(0,232,150,0.04);
-            box-shadow: 0 0 0 3px rgba(0,232,150,0.08);
+            border-color: rgba(0, 229, 138, 0.55);
+            background: rgba(0, 229, 138, 0.04);
+            box-shadow: 0 0 0 3px rgba(0, 229, 138, 0.1);
         }
         textarea.classy-input { resize: vertical; min-height: 90px; }
         select.classy-input { cursor: pointer; }
+        select.classy-input option { background: var(--card-bg); color: var(--text); }
 
+        /* ── Buttons ────────────────────────────────────────── */
         .btn {
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             padding: 11px 20px;
-            font-family: 'Syne', sans-serif;
-            font-size: 12px;
+            font-family: var(--display);
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
             cursor: pointer;
             transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
         }
-        .btn-green { background: var(--primary-green); color: #000; }
-        .btn-green:hover { background: #00ffaa; box-shadow: 0 4px 15px rgba(0,232,150,0.3); transform: translateY(-1px); }
-        .btn-green:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .btn-red { background: rgba(255,68,68,0.15); color: var(--red); border: 1px solid rgba(255,68,68,0.3); }
-        .btn-red:hover { background: rgba(255,68,68,0.25); }
-        .btn-blue { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
-        .btn-blue:hover { background: rgba(59,130,246,0.25); }
-        .btn-gold { background: rgba(245,197,24,0.15); color: var(--gold); border: 1px solid rgba(245,197,24,0.3); }
-        .btn-gold:hover { background: rgba(245,197,24,0.25); }
-        .btn-sm { padding: 6px 12px; font-size: 10px; border-radius: 7px; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        .btn-green {
+            background: var(--grad);
+            color: #04121b;
+            box-shadow: 0 4px 18px rgba(0, 229, 138, 0.18);
+        }
+        .btn-green:hover { box-shadow: 0 6px 24px rgba(0, 229, 138, 0.3); }
+
+        .btn-red { background: rgba(255, 95, 126, 0.12); color: var(--red); border: 1px solid rgba(255, 95, 126, 0.28); }
+        .btn-red:hover { background: rgba(255, 95, 126, 0.22); }
+
+        .btn-blue { background: rgba(0, 200, 255, 0.1); color: var(--accent-2); border: 1px solid rgba(0, 200, 255, 0.28); }
+        .btn-blue:hover { background: rgba(0, 200, 255, 0.2); }
+
+        .btn-gold { background: rgba(255, 201, 77, 0.12); color: var(--gold); border: 1px solid rgba(255, 201, 77, 0.3); }
+        .btn-gold:hover { background: rgba(255, 201, 77, 0.22); }
+
+        .btn-muted { background: var(--input-bg); color: var(--muted); border: 1px solid var(--border); }
+        .btn-muted:hover { color: var(--text); border-color: var(--border-2); }
+
+        .btn-sm { padding: 6px 13px; font-size: 10px; border-radius: 8px; }
         .btn-full { width: 100%; }
 
+        /* ── Tables ─────────────────────────────────────────── */
         .data-table { width: 100%; border-collapse: collapse; }
         .data-table th {
             text-align: left;
-            font-size: 11px;
+            font-size: 10px;
             color: var(--muted);
-            padding: 10px 12px;
+            padding: 11px 12px;
             border-bottom: 1px solid var(--border);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-family: 'Syne', sans-serif;
+            letter-spacing: 1px;
+            font-family: var(--display);
+            font-weight: 700;
+            white-space: nowrap;
         }
         .data-table td {
-            padding: 12px;
+            padding: 13px 12px;
             font-size: 13px;
-            border-bottom: 1px solid rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.07);
             vertical-align: middle;
         }
-        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .data-table tbody tr { transition: background 0.15s; }
+        .data-table tbody tr:hover td { background: rgba(148, 163, 184, 0.04); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
 
+        /* ── Pills ──────────────────────────────────────────── */
         .pill {
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 10px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 9.5px;
             font-weight: 700;
-            font-family: 'Syne', sans-serif;
-            letter-spacing: 0.5px;
+            font-family: var(--display);
+            letter-spacing: 0.8px;
             display: inline-block;
+            white-space: nowrap;
         }
-        .pill-green { background: rgba(0,232,150,0.1); color: var(--primary-green); }
-        .pill-gold { background: rgba(245,197,24,0.1); color: var(--gold); }
-        .pill-red { background: rgba(255,68,68,0.1); color: var(--red); }
-        .pill-blue { background: rgba(59,130,246,0.1); color: var(--blue); }
-        .pill-muted { background: rgba(107,114,128,0.15); color: var(--muted); }
+        .pill-green { background: rgba(0, 229, 138, 0.1); color: var(--primary-green); border: 1px solid rgba(0, 229, 138, 0.2); }
+        .pill-gold { background: rgba(255, 201, 77, 0.1); color: var(--gold); border: 1px solid rgba(255, 201, 77, 0.22); }
+        .pill-red { background: rgba(255, 95, 126, 0.1); color: var(--red); border: 1px solid rgba(255, 95, 126, 0.22); }
+        .pill-blue { background: rgba(0, 200, 255, 0.1); color: var(--accent-2); border: 1px solid rgba(0, 200, 255, 0.22); }
+        .pill-muted { background: rgba(143, 160, 182, 0.12); color: var(--muted); border: 1px solid rgba(143, 160, 182, 0.2); }
 
+        /* ── User detail ────────────────────────────────────── */
         .user-detail-card {
-            background: var(--input-bg);
-            border: 1px solid rgba(0,232,150,0.15);
-            border-radius: 12px;
-            padding: 20px;
+            background: linear-gradient(180deg, rgba(0, 229, 138, 0.05), rgba(17, 26, 39, 0.6));
+            border: 1px solid rgba(0, 229, 138, 0.2);
+            border-radius: 16px;
+            padding: 22px;
             margin-top: 16px;
-            animation: slideUp 0.3s ease;
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            animation: fadeUp 0.3s ease;
         }
         .user-detail-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 16px;
             margin-top: 14px;
         }
-        .detail-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
-        .detail-value { font-size: 14px; font-weight: 500; }
+        .detail-item {
+            background: rgba(5, 7, 11, 0.45);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .detail-label { font-size: 9.5px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 5px; font-family: var(--display); font-weight: 600; }
+        .detail-value { font-size: 14px; font-weight: 600; word-break: break-word; }
 
+        /* ── Coupon display ─────────────────────────────────── */
         .coupon-display {
-            background: rgba(0,232,150,0.05);
-            border: 2px dashed rgba(0,232,150,0.3);
-            border-radius: 12px;
+            background: rgba(0, 229, 138, 0.05);
+            border: 2px dashed rgba(0, 229, 138, 0.35);
+            border-radius: 14px;
             padding: 20px;
             text-align: center;
             margin-top: 16px;
             display: none;
         }
         .coupon-code {
-            font-family: 'Courier New', monospace;
-            font-size: 24px;
+            font-family: var(--mono);
+            font-size: 22px;
             font-weight: 700;
-            letter-spacing: 6px;
+            letter-spacing: 5px;
             color: var(--primary-green);
         }
 
+        /* ── Toasts ─────────────────────────────────────────── */
         .toast-container {
             position: fixed;
-            top: 24px;
+            top: 74px;
             right: 24px;
             z-index: 9999;
             display: flex;
@@ -341,31 +445,32 @@
             gap: 10px;
         }
         .custom-toast {
-            background: var(--card-bg);
+            background: rgba(12, 18, 28, 0.97);
             color: var(--text);
             padding: 14px 20px;
-            border-radius: 12px;
+            border-radius: 13px;
             display: flex;
             align-items: center;
             gap: 12px;
             border: 1px solid var(--border);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
             transform: translateX(120%);
             transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             font-size: 13px;
-            max-width: 320px;
-            min-width: 260px;
+            max-width: 330px;
+            min-width: 265px;
         }
         .custom-toast.show { transform: translateX(0); }
         .toast-success { border-left: 3px solid var(--primary-green); }
         .toast-error { border-left: 3px solid var(--red); }
-        .toast-info { border-left: 3px solid var(--blue); }
+        .toast-info { border-left: 3px solid var(--accent-2); }
 
+        /* ── Modals ─────────────────────────────────────────── */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(4px);
+            background: rgba(3, 5, 8, 0.78);
+            backdrop-filter: blur(6px);
             z-index: 2000;
             display: none;
             align-items: center;
@@ -374,36 +479,122 @@
         }
         .modal-overlay.open { display: flex; }
         .modal {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+            background: linear-gradient(180deg, #111a27, #0c121c);
+            border: 1px solid var(--border-2);
+            border-radius: 18px;
             padding: 28px;
             width: 100%;
             max-width: 440px;
-            animation: slideUp 0.3s ease;
+            max-height: 88vh;
+            overflow-y: auto;
+            animation: fadeUp 0.3s ease;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
         }
-        .modal-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+        .modal-title { font-family: var(--display); font-size: 17px; font-weight: 800; margin-bottom: 20px; }
         .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
-        .empty-icon { font-size: 36px; margin-bottom: 10px; }
+        /* ── Empty / search / misc ──────────────────────────── */
+        .empty-state { text-align: center; padding: 42px 20px; color: var(--muted); }
+        .empty-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.85; }
         .empty-text { font-size: 13px; }
 
-        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
-        .search-bar input { flex: 1; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-bar input { flex: 1; min-width: 180px; }
 
         .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
         .spinner {
             width: 14px; height: 14px;
-            border: 2px solid rgba(0,0,0,0.2);
-            border-top-color: #000;
+            border: 2px solid rgba(4, 18, 27, 0.3);
+            border-top-color: #04121b;
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
             display: inline-block;
             vertical-align: middle;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Receipts ───────────────────────────────────────── */
+        .subs-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+        .sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(5, 7, 11, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            transition: border-color 0.2s;
+        }
+        .sub-row:hover { border-color: rgba(0, 229, 138, 0.25); }
+        .sub-row .sub-name { font-family: var(--display); font-weight: 700; font-size: 13.5px; }
+        .sub-row .sub-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+        /* receipt sheet — light so it prints cleanly */
+        .receipt-sheet {
+            background: #ffffff;
+            color: #101418;
+            border-radius: 14px;
+            padding: 26px 26px 20px;
+            font-family: 'DM Sans', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        .receipt-sheet::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(135deg, #00b873, #0090c9);
+        }
+        .rc-head { text-align: center; border-bottom: 2px dashed #d7dee6; padding-bottom: 14px; margin-bottom: 16px; }
+        .rc-brand {
+            font-family: var(--display);
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: #0b7a52;
+        }
+        .rc-title { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #6b7a8c; margin-top: 4px; font-weight: 700; }
+        .rc-no { font-family: var(--mono); font-size: 12px; color: #101418; margin-top: 8px; font-weight: 700; }
+        .rc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-bottom: 14px; }
+        .rc-item { border-bottom: 1px solid #eef2f6; padding-bottom: 7px; }
+        .rc-k { font-size: 9.5px; letter-spacing: 1.1px; text-transform: uppercase; color: #8593a3; font-weight: 700; margin-bottom: 3px; }
+        .rc-v { font-size: 13.5px; font-weight: 600; color: #101418; word-break: break-word; }
+        .rc-total {
+            background: #f2f7f5;
+            border: 1px solid #d9e6e0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .rc-total .rc-k { margin: 0; color: #4b5a6d; }
+        .rc-total .rc-amount { font-family: var(--display); font-size: 20px; font-weight: 800; color: #0b7a52; }
+        .rc-foot { margin-top: 14px; padding-top: 12px; border-top: 2px dashed #d7dee6; font-size: 10.5px; color: #8593a3; text-align: center; line-height: 1.7; }
+        .rc-status { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+        .rc-status.active { background: #e2f7ee; color: #0b7a52; }
+        .rc-status.completed { background: #e6f3fb; color: #0b6a99; }
+        .rc-status.cancelled { background: #fdecef; color: #c22a45; }
+
+        /* print: only the receipt sheet */
+        @media print {
+            body * { visibility: hidden !important; }
+            .receipt-sheet, .receipt-sheet * { visibility: visible !important; }
+            .receipt-sheet {
+                position: absolute;
+                left: 0; top: 0;
+                width: 100%;
+                border-radius: 0;
+                padding: 20px;
+                box-shadow: none;
+            }
+            .modal-overlay { position: static; background: none; backdrop-filter: none; padding: 0; display: block !important; }
+            .modal { max-width: none; border: none; box-shadow: none; background: none; padding: 0; max-height: none; overflow: visible; }
+        }
     </style>
 </head>
 <body>
@@ -445,6 +636,20 @@
             <div class="modal-actions">
                 <button class="btn btn-green btn-full" onclick="confirmEditVendor()">Save Changes</button>
                 <button class="btn btn-full" style="background:var(--input-bg); color:var(--muted);" onclick="closeModal('editVendorModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal" style="max-width: 560px;">
+            <div class="modal-title" id="receiptModalTitle">Subscription Receipts</div>
+            <div id="receiptList" class="subs-list"></div>
+            <div id="receiptView" style="display:none;"></div>
+            <div class="modal-actions">
+                <button class="btn btn-green" id="receiptPrintBtn" style="display:none;" onclick="printReceipt()">🖨 Print / Save PDF</button>
+                <button class="btn btn-muted" id="receiptBackBtn" style="display:none;" onclick="showReceiptList()">← All Receipts</button>
+                <button class="btn btn-full" style="background:var(--input-bg); color:var(--muted);" onclick="closeModal('receiptModal')">Close</button>
             </div>
         </div>
     </div>
@@ -577,16 +782,17 @@
                         <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Username</th>
+                                    <th>User</th>
                                     <th>Email</th>
                                     <th>Balance</th>
                                     <th>Capital</th>
                                     <th>Packages</th>
                                     <th>Joined</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="usersTableBody">
-                                <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:30px;">Click "All Users" to load</td></tr>
+                                <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:30px;">Click "All Users" to load</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -945,12 +1151,15 @@
                 }
                 document.getElementById(resultId).innerHTML = users.map(u => `
                     <div class="user-detail-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
                             <div>
-                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:15px;">${u.username}</div>
-                                <div style="font-size:12px; color:var(--muted);">${u.email}</div>
+                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:15px;">${u.fullName ? escapeHtml(u.fullName) + ' · ' : ''}${escapeHtml(u.username)}</div>
+                                <div style="font-size:12px; color:var(--muted);">${escapeHtml(u.email)}</div>
                             </div>
-                            <span class="pill pill-green">${u.role.toUpperCase()}</span>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button class="btn btn-sm btn-gold" onclick="openReceipts('${u._id}', '${escapeHtml(u.fullName || u.username)}')">🧾 Receipts</button>
+                                <span class="pill pill-green">${u.role.toUpperCase()}</span>
+                            </div>
                         </div>
                         <div class="user-detail-grid">
                             <div class="detail-item"><div class="detail-label">ROI Balance</div><div class="detail-value" style="color:var(--primary-green);">₦${(u.balance||0).toLocaleString()}</div></div>
@@ -974,14 +1183,15 @@
                 document.getElementById('usersTableBody').innerHTML = users.length
                     ? users.map(u => `
                         <tr>
-                            <td style="font-weight:600;">${u.username}</td>
-                            <td style="color:var(--muted);">${u.email}</td>
+                            <td style="font-weight:600;">${u.fullName ? escapeHtml(u.fullName) + '<br>' : ''}<span style="font-size:12px; color:var(--muted);">${escapeHtml(u.username)}</span></td>
+                            <td style="color:var(--muted);">${escapeHtml(u.email)}</td>
                             <td style="color:var(--primary-green);">₦${(u.balance||0).toLocaleString()}</td>
                             <td style="color:var(--gold);">₦${(u.lockedCapital||0).toLocaleString()}</td>
                             <td><span class="pill pill-blue">${u.activePackages?.length || 0}</span></td>
                             <td style="color:var(--muted);">${new Date(u.createdAt).toLocaleDateString()}</td>
+                            <td><button class="btn btn-sm btn-gold" onclick="openReceipts('${u._id}', '${escapeHtml(u.fullName || u.username)}')">🧾 Receipts</button></td>
                         </tr>`).join('')
-                    : `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:30px;">No users found</td></tr>`;
+                    : `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:30px;">No users found</td></tr>`;
             } catch (err) { showToast('Error loading users', 'error'); }
         }
 
@@ -1388,6 +1598,114 @@
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) { closeModal('rejectModal'); loadWithdrawals(); }
             } catch (err) { showToast('Rejection failed', 'error'); }
+        }
+
+        // ── SUBSCRIPTION RECEIPTS ──
+        let receiptSubs = [];
+        let receiptUser = null;
+
+        async function openReceipts(userId, displayName) {
+            receiptUser = null;
+            receiptSubs = [];
+            document.getElementById('receiptModalTitle').textContent = `Receipts — ${displayName || 'User'}`;
+            document.getElementById('receiptList').innerHTML = `<div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-text">Loading subscriptions...</div></div>`;
+            document.getElementById('receiptView').style.display = 'none';
+            document.getElementById('receiptList').style.display = 'block';
+            document.getElementById('receiptPrintBtn').style.display = 'none';
+            document.getElementById('receiptBackBtn').style.display = 'none';
+            openModal('receiptModal');
+            try {
+                const res = await fetch(`/api/admin/users/${userId}/subscriptions`, { headers });
+                const data = await res.json();
+                if (!res.ok) { showToast(data.message || 'Could not load subscriptions', 'error'); return; }
+                receiptUser = data.user;
+                receiptSubs = data.subscriptions || [];
+                showReceiptList();
+            } catch (err) { showToast('Error loading subscriptions', 'error'); }
+        }
+
+        function showReceiptList() {
+            document.getElementById('receiptView').style.display = 'none';
+            document.getElementById('receiptList').style.display = 'block';
+            document.getElementById('receiptPrintBtn').style.display = 'none';
+            document.getElementById('receiptBackBtn').style.display = 'none';
+            document.getElementById('receiptModalTitle').textContent = `Receipts — ${receiptUser ? (receiptUser.fullName || receiptUser.username) : 'User'}`;
+            if (!receiptSubs.length) {
+                document.getElementById('receiptList').innerHTML = `<div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-text">No subscriptions found for this user.</div></div>`;
+                return;
+            }
+            document.getElementById('receiptList').innerHTML = receiptSubs.map((s, i) => `
+                <div class="sub-row">
+                    <div>
+                        <div class="sub-name">${s.packageId?.name || 'Package'}</div>
+                        <div class="sub-meta">₦${(s.capitalAmount||0).toLocaleString()} · ${s.roiPercent}% ROI · ${new Date(s.activationDate).toLocaleDateString()}</div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                        <span class="pill ${s.status === 'active' ? 'pill-green' : s.status === 'completed' ? 'pill-blue' : 'pill-muted'}">${(s.status||'').toUpperCase()}</span>
+                        <button class="btn btn-sm btn-green" onclick="renderReceipt(${i})">View Receipt</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderReceipt(index) {
+            const s = receiptSubs[index];
+            if (!s || !receiptUser) return;
+            const u = receiptUser;
+            const pkg = s.packageId || {};
+            const fullName = (u.fullName || u.bankDetails?.accountName || u.username);
+            const receiptNo = 'FP-' + new Date(s.activationDate).getFullYear() + '-' + String(s._id).slice(-8).toUpperCase();
+            const daily = s.dailyEarning || 0;
+            const totalRoi = Math.round(daily * (pkg.roiDurationDays || 31));
+            const statusCls = s.status === 'active' ? 'active' : s.status === 'completed' ? 'completed' : 'cancelled';
+
+            document.getElementById('receiptModalTitle').textContent = `Receipt — ${receiptNo}`;
+            document.getElementById('receiptList').style.display = 'none';
+            const view = document.getElementById('receiptView');
+            view.style.display = 'block';
+            view.innerHTML = `
+                <div class="receipt-sheet" id="receiptSheet">
+                    <div class="rc-head">
+                        <div class="rc-brand">FLUXPAY</div>
+                        <div class="rc-title">Subscription Receipt</div>
+                        <div class="rc-no">${receiptNo}</div>
+                    </div>
+                    <div class="rc-grid">
+                        <div class="rc-item"><div class="rc-k">Subscriber Name</div><div class="rc-v">${escapeHtml(fullName)}</div></div>
+                        <div class="rc-item"><div class="rc-k">Username</div><div class="rc-v">${escapeHtml(u.username)}</div></div>
+                        <div class="rc-item"><div class="rc-k">Email</div><div class="rc-v">${escapeHtml(u.email)}</div></div>
+                        <div class="rc-item"><div class="rc-k">Date Activated</div><div class="rc-v">${new Date(s.activationDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</div></div>
+                        <div class="rc-item"><div class="rc-k">Package</div><div class="rc-v">${escapeHtml(pkg.name || '—')}</div></div>
+                        <div class="rc-item"><div class="rc-k">Coupon Code</div><div class="rc-v">${escapeHtml(s.couponId?.code || '—')}</div></div>
+                        <div class="rc-item"><div class="rc-k">ROI Rate</div><div class="rc-v">${s.roiPercent}% over ${pkg.roiDurationDays || 31} days</div></div>
+                        <div class="rc-item"><div class="rc-k">Daily Earning</div><div class="rc-v">₦${daily.toLocaleString()}</div></div>
+                        <div class="rc-item"><div class="rc-k">Capital Lock</div><div class="rc-v">${pkg.capitalLockMonths || 4} months</div></div>
+                        <div class="rc-item"><div class="rc-k">Status</div><div class="rc-v"><span class="rc-status ${statusCls}">${s.status}</span></div></div>
+                    </div>
+                    <div class="rc-total">
+                        <div class="rc-k">Capital Invested</div>
+                        <div class="rc-amount">₦${(s.capitalAmount||0).toLocaleString()}</div>
+                    </div>
+                    <div class="rc-total" style="margin-top:8px; background:#f7f4ea; border-color:#e8dfc5;">
+                        <div class="rc-k">Total Expected ROI</div>
+                        <div class="rc-amount" style="color:#9a7b12;">₦${totalRoi.toLocaleString()}</div>
+                    </div>
+                    <div class="rc-foot">
+                        Generated ${new Date().toLocaleString('en-GB')} · FluxPay Admin Panel<br>
+                        This receipt confirms the subscription above. Keep it for your records.
+                    </div>
+                </div>`;
+            document.getElementById('receiptPrintBtn').style.display = '';
+            document.getElementById('receiptBackBtn').style.display = '';
+        }
+
+        function printReceipt() {
+            const sheet = document.getElementById('receiptSheet');
+            if (!sheet) return;
+            window.print();
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
         function logout() { localStorage.clear(); window.location.href = '/login'; }

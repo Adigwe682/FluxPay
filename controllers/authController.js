@@ -75,7 +75,7 @@ exports.login = async (req, res) => {
 // --- REGISTER LOGIC ---
 exports.register = async (req, res) => {
     try {
-        const { username, email, password, whatsappNumber } = req.body;
+        const { username, email, password, whatsappNumber, fullName } = req.body;
 
         if (!username || !email || !password) {
             return res.status(400).json({ message: "All fields are required" });
@@ -99,6 +99,7 @@ exports.register = async (req, res) => {
         const newUser = new User({
             username: username.trim(),
             email: email.toLowerCase().trim(),
+            fullName: fullName ? fullName.trim().slice(0, 80) : '',
             password: hashedPassword,
             whatsappNumber: whatsappNumber ? whatsappNumber.trim() : '',
             balance: 0,
@@ -167,12 +168,10 @@ exports.forgotPassword = async (req, res) => {
             return res.json({ message: "If this email exists, a temporary password has been sent" });
         }
 
-        const tempPassword = crypto.randomBytes(4).toString('hex'); 
-        
-        const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(tempPassword, salt);
-        await user.save();
+        const tempPassword = crypto.randomBytes(4).toString('hex');
 
+        // Send the email BEFORE saving the new password. If delivery fails the
+        // user's existing password stays valid — never lock them out silently.
         try {
             await sendEmail({
                 to: user.email,
@@ -194,7 +193,13 @@ exports.forgotPassword = async (req, res) => {
             });
         } catch (emailErr) {
             console.error('[FORGOT PASSWORD EMAIL ERROR]', emailErr.message);
+            // Email failed — keep the current password and tell the user honestly
+            return res.status(502).json({ message: "Could not send the reset email right now. Please try again in a few minutes." });
         }
+
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(tempPassword, salt);
+        await user.save();
 
         res.json({ message: "If this email exists, a temporary password has been sent" });
 

@@ -126,6 +126,26 @@ exports.getUserById = async (req, res) => {
     }
 };
 
+// 4b. Get User Subscriptions (for receipt generation)
+exports.getUserSubscriptions = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).select('-password');
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        const subscriptions = await UserPackage.find({ userId: user._id })
+            .populate('packageId', 'name price roiPercent roiDurationDays capitalLockMonths')
+            .populate('couponId', 'code')
+            .sort({ activationDate: -1 });
+
+        res.json({ user, subscriptions });
+    } catch (err) {
+        console.error("Get User Subscriptions Error:", err);
+        res.status(500).json({ message: "Error fetching user subscriptions" });
+    }
+};
+
 // 5. Get All Packages
 exports.getPackages = async (req, res) => {
     try {
