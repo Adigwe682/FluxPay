@@ -1,0 +1,19 @@
+# FluxPay frontend on Netlify — API proxied to Render (same-origin, no CORS needed)
+[build]
+  # Merge server-served views + static assets into a flat publish dir.
+  # admin.html is intentionally EXCLUDED — the admin panel only exists on
+  # the Render service behind the secret ADMIN_PATH URL.
+  command = "mkdir -p site && cp views/login.html views/register.html views/dashboard.html site/ && cp -r public/. site/"
+  publish = "site"
+
+# Root serves the login page
+[[redirects]]
+  from = "/"
+  to = "/login.html"
+  status = 200
+
+# Proxy every API call to the Render backend
+[[redirects]]
+  from = "/api/*"
+  to = "https://fluxpay-tdf8.onrender.com/api/:splat"
+  status = 200
