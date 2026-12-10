@@ -355,7 +355,7 @@ exports.approveWithdrawal = async (req, res) => {
 exports.markWithdrawalPaid = async (req, res) => {
     try {
         const { id } = req.params;
-        const { paymentReference } = req.body;
+        const { paymentReference } = req.body || {};
 
         const request = await Withdrawal.findById(id);
 
@@ -434,7 +434,7 @@ exports.markWithdrawalPaid = async (req, res) => {
 exports.rejectWithdrawal = async (req, res) => {
     try {
         const { id } = req.params;
-        const { reason } = req.body;
+        const { reason } = req.body || {};
 
         const request = await Withdrawal.findById(id);
 
