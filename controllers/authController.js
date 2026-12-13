@@ -63,7 +63,11 @@ exports.login = async (req, res) => {
                 id: foundUser._id,
                 username: foundUser.username,
                 role: foundUser.role
-            }
+            },
+            // Only admins receive the secret panel URL — keeps it hidden from everyone else
+            ...(foundUser.role === 'admin' && process.env.ADMIN_PATH
+                ? { adminPath: '/' + process.env.ADMIN_PATH }
+                : {})
         });
 
     } catch (err) {
