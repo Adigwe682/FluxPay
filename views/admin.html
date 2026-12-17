@@ -1049,6 +1049,14 @@
     </div>
 
     <script>
+        // Sign-in started on the Netlify origin can't share localStorage with this
+        // origin, so login.html hands the token over in the URL fragment. The
+        // fragment is never sent to a server — persist it, then scrub the address bar.
+        const fragToken = location.hash.match(/[#&]token=([^&]+)/);
+        if (fragToken) {
+            localStorage.setItem('token', decodeURIComponent(fragToken[1]));
+            history.replaceState(null, '', location.pathname + location.search);
+        }
         const token = localStorage.getItem('token');
         if (!token) window.location.href = '/login';
         const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };

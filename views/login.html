@@ -173,9 +173,17 @@
                     localStorage.setItem('token', data.token);
                     showToast("Login successful! Entering FluxPay...", "success");
                     setTimeout(() => {
-                        if (data.user.role === 'admin') {
-                            // adminPath comes from the server (ADMIN_PATH env) — never hardcoded
-                            window.location.href = data.adminPath || '/dashboard';
+                        if (data.user.role === 'admin' && data.adminPath) {
+                            // adminPath comes from the server (ADMIN_PATH env) — never hardcoded.
+                            // The admin panel only exists on the Render origin (Netlify 404s it
+                            // by design), so a login started on Netlify must cross origins.
+                            // Same origin  -> relative path, token already in localStorage.
+                            // Cross origin -> absolute Render URL, token rides in the fragment
+                            //                 (never sent to a server) and admin.html scrubs it.
+                            const RENDER_ORIGIN = 'https://fluxpay-tdf8.onrender.com';
+                            window.location.href = location.origin === RENDER_ORIGIN
+                                ? data.adminPath
+                                : RENDER_ORIGIN + data.adminPath + '#token=' + encodeURIComponent(data.token);
                         } else {
                             window.location.href = '/dashboard';
                         }
