@@ -68,6 +68,7 @@ mongoose.connect(process.env.MONGO_URI)
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/vendors', require('./routes/vendorRoutes'));
 
 // ── VIEW ROUTES ──
 app.get('/', (req, res) => {
@@ -84,6 +85,16 @@ app.get('/register', (req, res) => {
 
 app.get('/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'dashboard.html'));
+});
+
+// Vendor application form + vendor dashboard.
+// '/vendor.html' too, so the same link works on Netlify's file-based host.
+app.get(['/vendor', '/vendor.html'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'vendor.html'));
+});
+
+app.get(['/become-a-vendor', '/vendor-register'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'vendor-register.html'));
 });
 
 // ── ADMIN — SECRET URL (set ADMIN_PATH in .env) ──

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard | FluxPay</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #05080a; min-height: 100vh; }
+
+        .v-top {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 16px; padding: 18px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(13,20,23,0.9); position: sticky; top: 0; z-index: 20;
+        }
+        .v-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 3px; color: #fff; }
+        .v-brand span { color: #00ff87; }
+        .v-who { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.5px; }
+        .v-who b { color: #00ff87; }
+        .v-logout {
+            font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1px;
+            color: #ff6b6b; background: none; border: 1px solid rgba(255,107,107,0.3);
+            padding: 8px 14px; border-radius: 8px; cursor: pointer; text-transform: uppercase;
+        }
+        .v-logout:hover { background: rgba(255,107,107,0.1); }
+
+        .v-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+
+        .v-eyebrow {
+            font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2.5px;
+            text-transform: uppercase; color: #00ff87;
+        }
+        .v-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: #fff; margin: 8px 0 4px; }
+        .v-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 28px; }
+        .stat-card {
+            background: #0d1417; border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 16px;
+        }
+        .stat-card .lbl {
+            font-family: 'Space Mono', monospace; font-size: 9.5px; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--muted);
+        }
+        .stat-card .val { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: #fff; margin-top: 6px; }
+        .stat-card .val.green { color: #00ff87; }
+        .stat-card .val.yellow { color: #ffd84d; }
+
+        .member-card {
+            background: #0d1417; border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
+        }
+        .member-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .member-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; color: #fff; }
+        .member-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.7; }
+        .member-meta a { color: #00ff87; text-decoration: none; }
+        .chip {
+            font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px;
+            padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(0,255,135,0.3);
+            background: rgba(0,255,135,0.08); color: #00ff87; white-space: nowrap;
+        }
+        .chip.grey { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: var(--muted); }
+
+        .pkg-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
+        .pkg-table th {
+            font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1.2px;
+            text-transform: uppercase; color: var(--muted); text-align: left;
+            padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .pkg-table td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #c9d6da; vertical-align: top; }
+        .pkg-table tr:last-child td { border-bottom: none; }
+        .pkg-table td b { color: #fff; }
+        .due { color: #ffd84d; font-weight: 700; }
+        .due.soon { color: #00ff87; }
+        .status-pill { font-family: 'Space Mono', monospace; font-size: 9.5px; letter-spacing: 1px; padding: 3px 8px; border-radius: 99px; }
+        .st-active { background: rgba(0,255,135,0.1); color: #00ff87; border: 1px solid rgba(0,255,135,0.3); }
+        .st-completed { background: rgba(120,160,255,0.1); color: #8fb4ff; border: 1px solid rgba(120,160,255,0.3); }
+        .st-cancelled { background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3); }
+
+        .empty-state {
+            text-align: center; padding: 48px 20px;
+            border: 1px dashed rgba(255,255,255,0.12); border-radius: 14px; background: rgba(255,255,255,0.02);
+        }
+        .empty-state .ico { font-size: 34px; }
+        .empty-state h3 { font-family: 'Syne', sans-serif; color: #fff; font-size: 17px; margin: 12px 0 6px; }
+        .empty-state p { font-size: 13px; color: var(--muted); max-width: 460px; margin: 0 auto; line-height: 1.7; }
+
+        .loading { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 13px; }
+        .bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; margin-top: 6px; max-width: 140px; }
+        .bar > i { display: block; height: 100%; background: #00ff87; border-radius: 99px; }
+        .scroll-x { overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <header class="v-top">
+        <div>
+            <div class="v-brand">FLUX<span>PAY</span></div>
+            <div class="v-who">Vendor dashboard</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div class="v-who">🏪 <b id="vendorName">…</b></div>
+            <button class="v-logout" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main class="v-wrap">
+        <div class="v-eyebrow">Your downline</div>
+        <h1 class="v-title">Vendor Dashboard</h1>
+        <p class="v-sub">Every user who activated a package with your coupon codes — their packages, registration dates and cashout due dates.</p>
+
+        <div class="stat-grid" id="statGrid" style="display:none;">
+            <div class="stat-card"><div class="lbl">Users under you</div><div class="val green" id="stMembers">0</div></div>
+            <div class="stat-card"><div class="lbl">Active packages</div><div class="val" id="stActive">0</div></div>
+            <div class="stat-card"><div class="lbl">Capital under you</div><div class="val" id="stCapital">₦0</div></div>
+            <div class="stat-card"><div class="lbl">ROI accrued</div><div class="val green" id="stRoi">₦0</div></div>
+            <div class="stat-card"><div class="lbl">Next cashout due</div><div class="val yellow" id="stNext">—</div></div>
+        </div>
+
+        <div id="loading" class="loading">Loading your downline…</div>
+
+        <div id="errorBox" style="display:none;" class="empty-state">
+            <div class="ico">🔒</div>
+            <h3 id="errorTitle">Not available</h3>
+            <p id="errorMessage"></p>
+            <p style="margin-top:14px;"><a href="/login" style="color:#00ff87;">Go to login →</a></p>
+        </div>
+
+        <div id="emptyState" style="display:none;" class="empty-state">
+            <div class="ico">🏪</div>
+            <h3>No users under you yet</h3>
+            <p>Share your coupon codes — when a user activates a package with one of your codes, they appear here with their package, registration date and cashout due date.</p>
+        </div>
+
+        <div id="memberList" style="display:none;"></div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+
+        const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+        const fmtMoney = (n) => `₦${Number(n || 0).toLocaleString()}`;
+        const daysUntil = (d) => Math.ceil((new Date(d) - Date.now()) / 86400000);
+
+        function esc(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        function showError(title, message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorBox').style.display = 'block';
+        }
+
+        function render(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('vendorName').textContent = data.vendor.username;
+
+            const s = data.stats || {};
+            document.getElementById('stMembers').textContent = s.members || 0;
+            document.getElementById('stActive').textContent = s.activePackages || 0;
+            document.getElementById('stCapital').textContent = fmtMoney(s.capitalUnder);
+            document.getElementById('stRoi').textContent = fmtMoney(s.roiAccrued);
+            document.getElementById('stNext').textContent = s.nextCashout ? fmtDate(s.nextCashout) : '—';
+            document.getElementById('statGrid').style.display = 'grid';
+
+            const members = data.members || [];
+            if (!members.length) {
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            const list = document.getElementById('memberList');
+            list.style.display = 'block';
+
+            list.innerHTML = members.map(m => {
+                const rows = m.packages.map(p => {
+                    const dd = daysUntil(p.cashoutDue);
+                    const dueClass = dd <= 7 ? 'due soon' : 'due';
+                    const dueText = dd > 0 ? `${fmtDate(p.cashoutDue)} <small>(${dd}d)</small>` : (dd === 0 ? 'Today' : 'Due');
+                    const stClass = p.status === 'active' ? 'st-active' : (p.status === 'completed' ? 'st-completed' : 'st-cancelled');
+                    const pct = Math.min(100, Math.round((p.daysDone / 31) * 100));
+                    return `
+                        <tr>
+                            <td><b>${esc(p.package)}</b>${p.coupon ? `<br><small style="color:var(--muted); font-family:'Space Mono',monospace;">${esc(p.coupon)}</small>` : ''}</td>
+                            <td>${fmtMoney(p.capital)}</td>
+                            <td>${fmtDate(p.activatedAt)}</td>
+                            <td>${p.daysDone}/31 <div class="bar"><i style="width:${pct}%"></i></div></td>
+                            <td>${fmtMoney(p.roiAccrued)}</td>
+                            <td class="${p.roiWithdrawn ? '' : dueClass}">${p.roiWithdrawn ? 'Paid' : dueText}</td>
+                            <td>${fmtDate(p.capitalUnlock)}${p.capitalWithdrawn ? '<br><small style="color:#00ff87;">Paid</small>' : ''}</td>
+                            <td><span class="status-pill ${stClass}">${esc(String(p.status).toUpperCase())}</span></td>
+                        </tr>`;
+                }).join('');
+
+                return `
+                    <div class="member-card">
+                        <div class="member-head">
+                            <div>
+                                <div class="member-name">👤 ${esc(m.username)}</div>
+                                <div class="member-meta">
+                                    ${esc(m.email)}
+                                    ${m.whatsappNumber ? ` · <a href="https://wa.me/${esc(String(m.whatsappNumber).replace(/[^0-9]/g, ''))}" target="_blank">${esc(m.whatsappNumber)}</a>` : ''}
+                                    <br>Joined FluxPay: <b style="color:#c9d6da;">${fmtDate(m.joinedAt)}</b>
+                                    ${m.redeemedAt ? ` · First package with you: <b style="color:#c9d6da;">${fmtDate(m.redeemedAt)}</b>` : ''}
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                ${(m.coupons || []).map(c => `<span class="chip">${esc(c)}</span>`).join('')}
+                                <span class="chip grey">${m.packages.length} pkg${m.packages.length === 1 ? '' : 's'}</span>
+                            </div>
+                        </div>
+                        ${m.packages.length ? `
+                            <div class="scroll-x">
+                                <table class="pkg-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Package</th><th>Capital</th><th>Activated</th><th>Task days</th>
+                                            <th>ROI accrued</th><th>Cashout due</th><th>Capital unlock</th><th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows}</tbody>
+                                </table>
+                            </div>` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        (async function load() {
+            try {
+                const res = await fetch('/api/vendors/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) { logout(); return; }
+                if (res.status === 403) {
+                    const d = await res.json().catch(() => ({}));
+                    showError('Vendor access only', d.message || 'This account does not have vendor privileges yet. If your application was approved, log out and log back in.');
+                    return;
+                }
+
+                const data = await res.json();
+                if (!res.ok) {
+                    showError('Could not load dashboard', data.message || 'Something went wrong. Please try again.');
+                    return;
+                }
+                render(data);
+            } catch (err) {
+                showError('Connection error', 'Could not reach FluxPay. Please check your internet and refresh.');
+            }
+        })();
+    </script>
+</body>
+</html>

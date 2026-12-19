@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Vendor | FluxPay</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .input-hint {
+            font-family: 'Space Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+            margin: 8px 0 0;
+            line-height: 1.6;
+        }
+        .terms-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.9;
+            margin: 18px 0 0;
+        }
+        textarea.classy-input { min-height: 90px; resize: vertical; }
+        .form-panel .form-group:last-of-type { margin-bottom: 22px; }
+    </style>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="glow-tr"></div>
+    <div class="glow-bl"></div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="auth-shell">
+        <aside class="brand-panel">
+            <div class="brand-head">
+                <div class="brand-icon">F</div>
+                <div class="brand">FLUX<span>PAY</span></div>
+            </div>
+
+            <div class="brand-copy">
+                <span class="eyebrow">Vendor programme</span>
+                <h1>Run your own<br><em>vendor desk.</em></h1>
+                <p class="brand-sub">Approved vendors get coupon codes and a private dashboard showing every user under them — packages, registration dates and cashout due dates, all in one place.</p>
+                <ul class="benefit-list">
+                    <li>
+                        <span class="b-ico">🏪</span>
+                        <div>
+                            <strong>Your own dashboard</strong>
+                            <small>See all users who activate with your codes.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">🎟</span>
+                        <div>
+                            <strong>Coupon codes for your downline</strong>
+                            <small>Every redemption is tracked back to you.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">📅</span>
+                        <div>
+                            <strong>Track due dates</strong>
+                            <small>Cashout and capital unlock dates per user.</small>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="b-ico">💬</span>
+                        <div>
+                            <strong>Real human support</strong>
+                            <small>WhatsApp help from a real person, not a bot.</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="brand-foot">
+                <div class="foot-stat"><b>20%</b><span>ROI</span></div>
+                <div class="foot-stat"><b>31</b><span>Days</span></div>
+                <div class="foot-stat"><b>5mo</b><span>Capital</span></div>
+            </div>
+        </aside>
+
+        <main class="form-panel">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-eyebrow">Vendor application</div>
+                    <h2>Register as a vendor</h2>
+                    <p class="card-sub">Free to apply. The FluxPay team reviews every application.</p>
+                </div>
+
+                <form id="vendorApplyForm">
+                    <div class="form-group">
+                        <label class="form-label" for="vFullName">Full Name</label>
+                        <div class="input-wrap">
+                            <input type="text" id="vFullName" class="classy-input" placeholder="e.g. Adigwe Emmanuel" required autocomplete="name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="vEmail">Email Address</label>
+                        <div class="input-wrap">
+                            <input type="email" id="vEmail" class="classy-input" placeholder="you@example.com" required autocomplete="email">
+                        </div>
+                        <p class="input-hint">Your login details will be emailed here after approval</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="vWhatsapp">WhatsApp Number</label>
+                        <div class="input-wrap">
+                            <input type="tel" id="vWhatsapp" class="classy-input" placeholder="+234 800 000 0000" autocomplete="tel">
+                        </div>
+                        <p class="input-hint">Optional — for review questions and coupon delivery</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="vReason">Why do you want to be a vendor?</label>
+                        <div class="input-wrap">
+                            <textarea id="vReason" class="classy-input" placeholder="Tell us briefly — e.g. your community, town, or how you plan to bring in users."></textarea>
+                        </div>
+                        <p class="input-hint">Optional — but it helps your application</p>
+                    </div>
+
+                    <button type="submit" id="applyBtn" class="action-btn">Submit Application</button>
+
+                    <p class="terms-text">
+                        Applications are reviewed by the FluxPay team.<br>Approval is not automatic.
+                    </p>
+                </form>
+            </div>
+
+            <p class="auth-footer">
+                Already have an account? <a href="/login">Login here</a>
+            </p>
+        </main>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        function showToast(message, type = 'info') {
+            const icons = { success: '✓', error: '✕', info: 'ℹ' };
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${type}`;
+            toast.innerHTML = `<span class="toast-icon">${icons[type] || icons.info}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 5000);
+        }
+
+        document.getElementById('vendorApplyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('vFullName').value.trim();
+            const email = document.getElementById('vEmail').value.trim();
+            const whatsappNumber = document.getElementById('vWhatsapp').value.trim();
+            const reason = document.getElementById('vReason').value.trim();
+            const btn = document.getElementById('applyBtn');
+
+            if (fullName.length < 3) { showToast('Please enter your full name.', 'error'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email.', 'error'); return; }
+
+            btn.innerHTML = `<span class="btn-loading"><span class="spinner"></span> Submitting...</span>`;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/vendors/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName, email, whatsappNumber, reason })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast('🎉 Application received! Watch your email for the result.', 'success');
+                    btn.innerHTML = '✓ Application Submitted!';
+                    btn.style.background = '#00c47a';
+                    document.getElementById('vendorApplyForm').reset();
+                    setTimeout(() => { btn.innerHTML = 'Submit Application'; btn.style.background = ''; btn.disabled = false; }, 6000);
+                } else {
+                    showToast(data.message || 'Could not submit application. Try again.', 'error');
+                    btn.innerHTML = 'Submit Application';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast('Connection error. Please try again.', 'error');
+                btn.innerHTML = 'Submit Application';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

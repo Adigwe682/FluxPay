@@ -678,6 +678,9 @@
                 <button class="sidebar-btn" onclick="showSection('vendors')">
                     <span class="sidebar-icon">🏪</span> Vendors
                 </button>
+                <button class="sidebar-btn" onclick="showSection('applications')">
+                    <span class="sidebar-icon">📨</span> Vendor Applications
+                </button>
                 <button class="sidebar-btn" onclick="showSection('packages')">
                     <span class="sidebar-icon">📦</span> Packages
                 </button>
@@ -831,6 +834,28 @@
                                 <div class="empty-icon">🏪</div>
                                 <div class="empty-text">Loading vendors...</div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── VENDOR APPLICATIONS SECTION ── -->
+            <div class="section" id="section-applications">
+                <div class="section-title">📨 Vendor Applications</div>
+                <p style="font-size:13px; color:var(--muted); margin:-6px 0 18px;">
+                    Approving creates (or upgrades) the vendor account and emails their login details automatically.
+                </p>
+                <div class="card">
+                    <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-green" onclick="loadApplications('pending')">Pending</button>
+                        <button class="btn btn-sm" onclick="loadApplications('approved')">Approved</button>
+                        <button class="btn btn-sm" onclick="loadApplications('rejected')">Rejected</button>
+                        <button class="btn btn-sm" onclick="loadApplications()">All</button>
+                    </div>
+                    <div id="applicationList">
+                        <div class="empty-state">
+                            <div class="empty-icon">📨</div>
+                            <div class="empty-text">Loading applications...</div>
                         </div>
                     </div>
                 </div>
@@ -1081,6 +1106,7 @@
                 stats: loadStats,
                 users: loadAllUsers,
                 vendors: loadVendors,
+                applications: loadApplications,
                 packages: loadPackages,
                 coupons: () => { loadCoupons(); populateCouponDropdowns(); },
                 posts: loadPosts,
@@ -1281,6 +1307,67 @@
                     loadVendors(); populateCouponDropdowns();
                 }
             } catch (err) { showToast('Error registering vendor', 'error'); }
+        }
+
+        // ── VENDOR APPLICATIONS ──
+        function escApp(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        async function loadApplications(status) {
+            const target = document.getElementById('applicationList');
+            target.innerHTML = `<div class="empty-state"><div class="empty-icon">📨</div><div class="empty-text">Loading applications...</div></div>`;
+            try {
+                const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+                const res = await fetch(`/api/vendors/applications${qs}`, { headers });
+                const apps = await res.json();
+                if (!res.ok || !apps.length) {
+                    target.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">${res.ok ? 'No applications in this view' : escApp(apps.message || 'Error loading applications')}</div></div>`;
+                    return;
+                }
+
+                const badge = (s) => s === 'pending' ? `<span style="background:rgba(255,216,77,0.12); color:#ffd84d; border:1px solid rgba(255,216,77,0.3); padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700;">PENDING</span>`
+                    : s === 'approved' ? `<span style="background:rgba(0,196,122,0.12); color:#00c47a; border:1px solid rgba(0,196,122,0.3); padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700;">APPROVED</span>`
+                    : `<span style="background:rgba(255,68,68,0.12); color:#ff4444; border:1px solid rgba(255,68,68,0.3); padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700;">REJECTED</span>`;
+
+                target.innerHTML = apps.map(a => `
+                    <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                            <div style="flex:1; min-width:200px;">
+                                <div style="font-weight:600; font-size:13px;">${escApp(a.fullName)} ${badge(a.status)}</div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">${escApp(a.email)}${a.whatsappNumber ? ' · 📱 ' + escApp(a.whatsappNumber) : ''}</div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">Applied ${new Date(a.createdAt).toLocaleString()}</div>
+                                ${a.reason ? `<div style="font-size:12px; color:var(--text); margin-top:6px; background:rgba(255,255,255,0.03); border-radius:7px; padding:8px 10px; line-height:1.6;">"${escApp(a.reason)}"</div>` : ''}
+                                ${a.adminNote ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Note: ${escApp(a.adminNote)}</div>` : ''}
+                            </div>
+                            ${a.status === 'pending' ? `
+                                <div style="display:flex; gap:8px; flex-shrink:0; align-items:center;">
+                                    <button class="btn btn-sm btn-green" onclick="approveApplication('${a._id}')">Approve</button>
+                                    <button class="btn btn-sm btn-red" onclick="rejectApplication('${a._id}')">Reject</button>
+                                </div>` : ''}
+                        </div>
+                    </div>`).join('');
+            } catch (err) { showToast('Error loading applications', 'error'); }
+        }
+
+        async function approveApplication(id) {
+            if (!confirm('Approve this vendor application? Their account will be created/upgraded and login details emailed.')) return;
+            try {
+                const res = await fetch(`/api/vendors/applications/${id}/approve`, { method: 'PUT', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) { loadApplications('pending'); loadVendors(); populateCouponDropdowns(); }
+            } catch (err) { showToast('Error approving application', 'error'); }
+        }
+
+        async function rejectApplication(id) {
+            const reason = prompt('Reason for rejection (sent to the applicant, optional):') || '';
+            try {
+                const res = await fetch(`/api/vendors/applications/${id}/reject`, { method: 'PUT', headers, body: JSON.stringify({ reason }) });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadApplications('pending');
+            } catch (err) { showToast('Error rejecting application', 'error'); }
         }
 
         // ── PACKAGES ──
