@@ -6,6 +6,7 @@ const SponsoredPost = require('../models/SponsoredPost');
 const Announcement = require('../models/Announcement');
 const UserPackage = require('../models/UserPackage');
 const bcrypt = require('bcryptjs');
+const { emailTemplate, p, box, li, muted, APP_URL } = require('../utils/emailTemplate');
 
 // ── EMAIL HELPER (Brevo HTTP API) ──
 async function sendEmail({ to, subject, html, fromName = 'FluxPay' }) {
@@ -331,16 +332,18 @@ exports.approveWithdrawal = async (req, res) => {
             await sendEmail({
                 to: approvedUser.email,
                 subject: '✅ FluxPay: Your Withdrawal Has Been Approved',
-                html: `
-                    <div style="font-family:sans-serif; max-width:500px; margin:auto; padding:24px;">
-                        <h2 style="color:#16c784;">Withdrawal Approved!</h2>
-                        <p>Hi <strong>${approvedUser.username}</strong>,</p>
-                        <p>Your <strong>${request.type}</strong> withdrawal of
-                           <strong>₦${request.amount.toLocaleString()}</strong> has been <strong>approved</strong>.</p>
-                        <p>Payment will be processed to your registered bank account shortly.</p>
-                        <p style="color:#888; font-size:13px;">Questions? Contact FluxPay support.</p>
-                    </div>
-                `
+                html: emailTemplate({
+                    heading: 'Withdrawal approved ✅',
+                    accent: '#16c784',
+                    content: `
+                        ${p(`Hi <strong style="color:#ffffff;">${approvedUser.username}</strong>,`)}
+                        ${p(`Your <strong style="color:#ffffff;">${request.type}</strong> withdrawal of <strong style="color:#ffffff;">₦${request.amount.toLocaleString()}</strong> has been <strong style="color:#16c784;">approved</strong>.`)}
+                        ${box('Payment will be processed to your registered bank account shortly.', '#16c784')}
+                        ${muted('Questions? Reply to this email or contact FluxPay support.')}
+                    `,
+                    cta: { label: 'View your dashboard', url: APP_URL },
+                    footer: 'This is an automated update for your FluxPay withdrawal request.'
+                })
             });
         }
 
@@ -405,21 +408,21 @@ exports.markWithdrawalPaid = async (req, res) => {
             await sendEmail({
                 to: paidUser.email,
                 subject: '💰 FluxPay: Payment Sent to Your Bank Account',
-                html: `
-                    <div style="font-family:sans-serif; max-width:500px; margin:auto; padding:24px;">
-                        <h2 style="color:#16c784;">Payment Confirmed! 🎉</h2>
-                        <p>Hi <strong>${paidUser.username}</strong>,</p>
-                        <p>Your <strong>${request.type}</strong> payment of
-                           <strong>₦${request.amount.toLocaleString()}</strong> has been sent to your registered bank account.</p>
-                        ${paymentReference ? `<p><strong>Reference:</strong> ${paymentReference}</p>` : ''}
-                        ${isROI ? `<p style="background:#f0fdf4; padding:12px; border-radius:8px; border-left:4px solid #16c784;">
-                            ✅ Your package has been reset and a new 31-day earning cycle has started automatically!
-                        </p>` : `<p style="background:#fff7f0; padding:12px; border-radius:8px; border-left:4px solid #f97316;">
-                            📦 This package has now been closed. You can activate a new package anytime with a coupon code.
-                        </p>`}
-                        <p style="color:#888; font-size:13px;">Thank you for using FluxPay.</p>
-                    </div>
-                `
+                html: emailTemplate({
+                    heading: 'Payment sent 🎉',
+                    accent: '#16c784',
+                    content: `
+                        ${p(`Hi <strong style="color:#ffffff;">${paidUser.username}</strong>,`)}
+                        ${p(`Your <strong style="color:#ffffff;">${request.type}</strong> payment of <strong style="color:#ffffff;">₦${request.amount.toLocaleString()}</strong> has been sent to your registered bank account.`)}
+                        ${paymentReference ? `<p style="margin:0 0 14px; font-size:14px; color:#7d9199;">Reference: <strong style="color:#c9d6da; font-family:'Courier New',Courier,monospace;">${paymentReference}</strong></p>` : ''}
+                        ${isROI
+                            ? box('✅ Your package has been reset and a new 31-day earning cycle has started automatically!', '#16c784')
+                            : box('📦 This package has now been closed. You can activate a new package anytime with a coupon code.', '#f97316')}
+                        ${muted('Thank you for using FluxPay.')}
+                    `,
+                    cta: { label: 'View your dashboard', url: APP_URL },
+                    footer: 'This is an automated payment confirmation from FluxPay.'
+                })
             });
         }
 
@@ -463,19 +466,19 @@ exports.rejectWithdrawal = async (req, res) => {
             await sendEmail({
                 to: rejectedUser.email,
                 subject: '❌ FluxPay: Withdrawal Request Update',
-                html: `
-                    <div style="font-family:sans-serif; max-width:500px; margin:auto; padding:24px;">
-                        <h2 style="color:#ef4444;">Withdrawal Not Processed</h2>
-                        <p>Hi <strong>${rejectedUser.username}</strong>,</p>
-                        <p>Unfortunately your <strong>${request.type}</strong> withdrawal request of
-                           <strong>₦${request.amount.toLocaleString()}</strong> could not be processed at this time.</p>
-                        <p><strong>Reason:</strong> ${request.adminNote}</p>
-                        <p style="background:#fff7f0; padding:12px; border-radius:8px; border-left:4px solid #f97316;">
-                            Your withdrawal button has been re-enabled — you can submit a new request once the issue is resolved.
-                        </p>
-                        <p style="color:#888; font-size:13px;">Contact FluxPay support if you have questions.</p>
-                    </div>
-                `
+                html: emailTemplate({
+                    heading: 'Withdrawal not processed ❌',
+                    accent: '#ef4444',
+                    content: `
+                        ${p(`Hi <strong style="color:#ffffff;">${rejectedUser.username}</strong>,`)}
+                        ${p(`Unfortunately your <strong style="color:#ffffff;">${request.type}</strong> withdrawal request of <strong style="color:#ffffff;">₦${request.amount.toLocaleString()}</strong> could not be processed at this time.`)}
+                        ${box(`<strong style="color:#ffffff;">Reason:</strong> <span style="color:#c9d6da;">${String(request.adminNote).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`, '#ef4444')}
+                        ${box('Your withdrawal button has been re-enabled — you can submit a new request once the issue is resolved.', '#f97316')}
+                        ${muted('Contact FluxPay support if you have questions.')}
+                    `,
+                    cta: { label: 'View your dashboard', url: APP_URL },
+                    footer: 'This is an automated update for your FluxPay withdrawal request.'
+                })
             });
         }
 
@@ -740,53 +743,33 @@ exports.sendReminderEmails = async (req, res) => {
                     to: user.email,
                     subject: `${user.username}, your FluxPay account needs attention`,
                     fromName: 'FluxPay',
-                    html: `
-                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; background: #0d1417; color: #ffffff;">
-                            
-                            <div style="text-align: center; margin-bottom: 24px;">
-                                <h1 style="font-size: 32px; margin: 0; letter-spacing: 4px;">FLUX<span style="color: #00ff87;">PAY</span></h1>
-                            </div>
-
-                            <h2 style="color: #00ff87; font-size: 22px;">Hi ${user.username}, you are missing out!</h2>
-                            
-                            <p style="color: #ccc; line-height: 1.8; margin-bottom: 16px;">
-                                You created a FluxPay account but you have not yet activated a package. 
-                                While you are waiting, <strong style="color: #fff;">other users are already earning ROI</strong> and getting paid every 31 days!
-                            </p>
-
-                            <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin: 24px 0; border-left: 4px solid #00ff87;">
-                                <p style="margin: 0; color: #ccc;">Here is what you are missing:</p>
-                                <ul style="color: #ccc; line-height: 2; margin-top: 10px;">
-                                    <li>Silver Package — Invest ₦100,000 and earn ₦20,000 ROI in 31 days</li>
-                                    <li>Gold Package — Invest ₦200,000 and earn ₦40,000 ROI in 31 days</li>
-                                    <li>Premium Package — Invest ₦350,000 and earn ₦70,000 ROI in 31 days</li>
-                                    <li>Your capital is returned safely after 5 months</li>
+                    html: emailTemplate({
+                        heading: `Hi ${user.username}, you are missing out!`,
+                        content: `
+                            ${p(`You created a FluxPay account but you have not yet activated a package. While you are waiting, <strong style="color:#ffffff;">other users are already earning ROI</strong> and getting paid every 31 days!`)}
+                            ${box(`
+                                <p style="margin:0 0 10px; font-size:14px; color:#8fa6ad;">Here is what you are missing:</p>
+                                <ul style="margin:0; padding-left:18px;">
+                                    ${li('Silver Package — Invest ₦100,000 and earn ₦20,000 ROI in 31 days')}
+                                    ${li('Gold Package — Invest ₦200,000 and earn ₦40,000 ROI in 31 days')}
+                                    ${li('Premium Package — Invest ₦350,000 and earn ₦70,000 ROI in 31 days')}
+                                    ${li('Your capital is returned safely after 5 months')}
                                 </ul>
-                            </div>
-
-                            <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin-bottom: 24px; border-left: 4px solid #ffd84d;">
-                                <p style="margin: 0; color: #ccc;">How to get started in 3 easy steps:</p>
-                                <ol style="color: #ccc; line-height: 2; margin-top: 10px; padding-left: 18px;">
-                                    <li>Make payment for your preferred package and DM us on WhatsApp</li>
-                                    <li>Receive your unique coupon code and activate it on your dashboard</li>
-                                    <li>Complete your daily sponsored task and watch your ROI grow</li>
+                            `)}
+                            ${box(`
+                                <p style="margin:0 0 10px; font-size:14px; color:#8fa6ad;">How to get started in 3 easy steps:</p>
+                                <ol style="margin:0; padding-left:18px;">
+                                    ${li('Make payment for your preferred package and DM us on WhatsApp')}
+                                    ${li('Receive your unique coupon code and activate it on your dashboard')}
+                                    ${li('Complete your daily sponsored task and watch your ROI grow')}
                                 </ol>
-                            </div>
-
-                            <p style="color: #ccc; line-height: 1.7;">
-                                If you have any questions, simply reply to this email and we will be happy to help.
-                            </p>
-
-                            <p style="color: #ccc; margin-top: 16px;">
-                                The FluxPay Team
-                            </p>
-
-                            <hr style="border: none; border-top: 1px solid #2a3a40; margin: 24px 0;">
-                            <p style="color: #555; font-size: 11px; text-align: center;">
-                                You received this because you registered on FluxPay. Login at fluxpay-live.up.railway.app
-                            </p>
-                        </div>
-                    `
+                            `, '#ffd84d')}
+                            ${p('If you have any questions, simply reply to this email and we will be happy to help.')}
+                            ${muted('The FluxPay Team')}
+                        `,
+                        cta: { label: 'Activate a package', url: APP_URL },
+                        footer: `You received this because you registered on FluxPay. Log in at ${APP_URL}`
+                    })
                 });
                 sent++;
             } catch (emailErr) {

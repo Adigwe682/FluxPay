@@ -2,6 +2,7 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const { emailTemplate, p, box, li, muted, APP_URL } = require('../utils/emailTemplate');
 
 // --- HELPER: SEND EMAIL VIA BREVO HTTP API (plain fetch) ---
 async function sendEmail({ to, subject, html, fromName = 'FluxPay' }) {
@@ -119,28 +120,25 @@ exports.register = async (req, res) => {
                 to: newUser.email,
                 subject: 'Welcome to FluxPay!',
                 fromName: 'FluxPay',
-                html: `
-                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; background: #0d1417; color: #ffffff;">
-                        <div style="text-align: center; margin-bottom: 30px;">
-                            <h1 style="font-size: 32px; margin: 0;">FLUX<span style="color: #00ff87;">PAY</span></h1>
-                        </div>
-                        <h2 style="color: #00ff87;">Welcome, ${newUser.username}! 🎉</h2>
-                        <p style="color: #ccc; line-height: 1.7;">Your FluxPay account has been created successfully. You are now part of a platform designed to help your money work for you.</p>
-                        <div style="background: #1a2226; border-radius: 10px; padding: 20px; margin: 24px 0; border-left: 4px solid #00ff87;">
-                            <p style="margin: 0; color: #ccc;">Here is how FluxPay works:</p>
-                            <ul style="color: #ccc; line-height: 2; margin-top: 10px;">
-                                <li>Activate a package using your coupon code</li>
-                                <li>Complete daily sponsored tasks to earn ROI</li>
-                                <li>Withdraw your earnings after 31 days</li>
-                                <li>Get your capital back after 5 months</li>
+                html: emailTemplate({
+                    heading: `Welcome, ${newUser.username}! 🎉`,
+                    content: `
+                        ${p('Your FluxPay account has been created successfully. You are now part of a platform designed to help your money work for you.')}
+                        ${box(`
+                            <p style="margin:0 0 10px; font-size:14px; color:#8fa6ad;">Here is how FluxPay works:</p>
+                            <ul style="margin:0; padding-left:18px;">
+                                ${li('Activate a package using your coupon code')}
+                                ${li('Complete daily sponsored tasks to earn ROI')}
+                                ${li('Withdraw your earnings after 31 days')}
+                                ${li('Get your capital back after 5 months')}
                             </ul>
-                        </div>
-                        <p style="color: #ccc;">If you have any questions, simply reply to this email and we will be happy to help.</p>
-                        <p style="color: #ccc;">Welcome aboard,<br><strong style="color: #fff;">The FluxPay Team</strong></p>
-                        <hr style="border: none; border-top: 1px solid #2a3a40; margin: 24px 0;">
-                        <p style="color: #666; font-size: 11px; text-align: center;">You received this email because you created a FluxPay account. If this was not you, please ignore this email.</p>
-                    </div>
-                `
+                        `)}
+                        ${p('If you have any questions, simply reply to this email and we will be happy to help.')}
+                        ${muted('Welcome aboard,<br><strong style="color:#c9d6da;">The FluxPay Team</strong>')}
+                    `,
+                    cta: { label: 'Log in to your dashboard', url: APP_URL },
+                    footer: 'You received this email because you created a FluxPay account. If this was not you, please ignore this email.'
+                })
             });
         } catch (emailErr) {
             console.error('[WELCOME EMAIL ERROR]', emailErr.message);
@@ -181,19 +179,20 @@ exports.forgotPassword = async (req, res) => {
                 to: user.email,
                 subject: 'Your FluxPay Temporary Password',
                 fromName: 'FluxPay Support',
-                html: `
-                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
-                        <h2 style="color: #00d094; text-align: center;">FLUXPAY</h2>
-                        <p>Hello <strong>${user.username}</strong>,</p>
-                        <p>You requested a password reset. Here is your temporary password:</p>
-                        <div style="background: #f4f4f4; padding: 15px; font-size: 24px; text-align: center; letter-spacing: 4px; font-weight: bold; color: #333; margin: 20px 0;">
+                html: emailTemplate({
+                    heading: 'Your temporary password 🔐',
+                    content: `
+                        ${p(`Hello <strong style="color:#ffffff;">${user.username}</strong>,`)}
+                        ${p('You requested a password reset for your FluxPay account. Here is your temporary password:')}
+                        <div style="background:#0a1013; border:1px dashed #00ff87; border-radius:10px; padding:18px; text-align:center; font-size:26px; letter-spacing:6px; font-weight:bold; color:#ffffff; font-family:'Courier New',Courier,monospace; margin:16px 0 20px;">
                             ${tempPassword}
                         </div>
-                        <p><strong>Note:</strong> Log in with this password and change it immediately in your Profile Settings for security.</p>
-                        <hr style="border: none; border-top: 1px solid #eee;">
-                        <p style="color: #888; font-size: 12px; text-align: center;">If you did not request this, please ignore this email.</p>
-                    </div>
-                `
+                        ${box('<strong style="color:#ffffff;">Note:</strong> Log in with this password, then change it immediately in your Profile Settings.', '#ffd84d')}
+                        ${muted('If you did not request this reset, ignore this email — no one can access your account without this code.')}
+                    `,
+                    cta: { label: 'Log in now', url: APP_URL },
+                    footer: 'This password replaces your old one as soon as this email was sent. Set a new one right after signing in.'
+                })
             });
         } catch (emailErr) {
             console.error('[FORGOT PASSWORD EMAIL ERROR]', emailErr.message);
