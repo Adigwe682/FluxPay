@@ -681,6 +681,9 @@
                 <button class="sidebar-btn" onclick="showSection('applications')">
                     <span class="sidebar-icon">📨</span> Vendor Applications
                 </button>
+                <button class="sidebar-btn" onclick="showSection('couponreqs')">
+                    <span class="sidebar-icon">📮</span> Coupon Requests
+                </button>
                 <button class="sidebar-btn" onclick="showSection('packages')">
                     <span class="sidebar-icon">📦</span> Packages
                 </button>
@@ -856,6 +859,28 @@
                         <div class="empty-state">
                             <div class="empty-icon">📨</div>
                             <div class="empty-text">Loading applications...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── COUPON REQUESTS SECTION ── -->
+            <div class="section" id="section-couponreqs">
+                <div class="section-title">📮 Coupon Requests</div>
+                <p style="font-size:13px; color:var(--muted); margin:-6px 0 18px;">
+                    Approving generates unique codes, assigns them to the vendor and emails them automatically.
+                </p>
+                <div class="card">
+                    <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-green" onclick="loadCouponRequests('pending')">Pending</button>
+                        <button class="btn btn-sm" onclick="loadCouponRequests('approved')">Approved</button>
+                        <button class="btn btn-sm" onclick="loadCouponRequests('rejected')">Rejected</button>
+                        <button class="btn btn-sm" onclick="loadCouponRequests()">All</button>
+                    </div>
+                    <div id="couponReqList">
+                        <div class="empty-state">
+                            <div class="empty-icon">📮</div>
+                            <div class="empty-text">Loading requests...</div>
                         </div>
                     </div>
                 </div>
@@ -1107,6 +1132,7 @@
                 users: loadAllUsers,
                 vendors: loadVendors,
                 applications: loadApplications,
+                couponreqs: loadCouponRequests,
                 packages: loadPackages,
                 coupons: () => { loadCoupons(); populateCouponDropdowns(); },
                 posts: loadPosts,
@@ -1368,6 +1394,63 @@
                 showToast(data.message, res.ok ? 'success' : 'error');
                 if (res.ok) loadApplications('pending');
             } catch (err) { showToast('Error rejecting application', 'error'); }
+        }
+
+        // ── COUPON REQUESTS ──
+        async function loadCouponRequests(status) {
+            const target = document.getElementById('couponReqList');
+            target.innerHTML = `<div class="empty-state"><div class="empty-icon">📮</div><div class="empty-text">Loading requests...</div></div>`;
+            try {
+                const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+                const res = await fetch(`/api/vendors/coupon-requests${qs}`, { headers });
+                const reqs = await res.json();
+                if (!res.ok || !reqs.length) {
+                    target.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">${res.ok ? 'No requests in this view' : escApp(reqs.message || 'Error loading requests')}</div></div>`;
+                    return;
+                }
+
+                const badge = (s) => s === 'pending' ? `<span style="background:rgba(255,216,77,0.12); color:#ffd84d; border:1px solid rgba(255,216,77,0.3); padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700;">PENDING</span>`
+                    : s === 'approved' ? `<span style="background:rgba(0,196,122,0.12); color:#00c47a; border:1px solid rgba(0,196,122,0.3); padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700;">APPROVED</span>`
+                    : `<span style="background:rgba(255,68,68,0.12); color:#ff4444; border:1px solid rgba(255,68,68,0.3); padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700;">REJECTED</span>`;
+
+                target.innerHTML = reqs.map(r => `
+                    <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                            <div style="flex:1; min-width:200px;">
+                                <div style="font-weight:600; font-size:13px;">${escApp(r.vendorId ? r.vendorId.username : 'Unknown vendor')} — ${escApp(r.packageId ? r.packageId.name : 'Package')} × ${r.quantity} ${badge(r.status)}</div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">${escApp(r.vendorId ? r.vendorId.email : '')} · Requested ${new Date(r.createdAt).toLocaleString()}</div>
+                                ${r.note ? `<div style="font-size:12px; color:var(--text); margin-top:6px; background:rgba(255,255,255,0.03); border-radius:7px; padding:8px 10px; line-height:1.6;">"${escApp(r.note)}"</div>` : ''}
+                                ${r.adminNote ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Note: ${escApp(r.adminNote)}</div>` : ''}
+                                ${r.codes && r.codes.length ? `<div style="margin-top:8px; font-family:'Courier New',monospace; font-size:12px; color:#ffd84d; letter-spacing:1px;">${r.codes.map(escApp).join('  ·  ')}</div>` : ''}
+                            </div>
+                            ${r.status === 'pending' ? `
+                                <div style="display:flex; gap:8px; flex-shrink:0; align-items:center;">
+                                    <button class="btn btn-sm btn-green" onclick="approveCouponRequest('${r._id}', ${r.quantity})">Approve</button>
+                                    <button class="btn btn-sm btn-red" onclick="rejectCouponRequest('${r._id}')">Reject</button>
+                                </div>` : ''}
+                        </div>
+                    </div>`).join('');
+            } catch (err) { showToast('Error loading coupon requests', 'error'); }
+        }
+
+        async function approveCouponRequest(id, qty) {
+            if (!confirm(`Approve this request? ${qty} unique code(s) will be generated, assigned to the vendor and emailed to them.`)) return;
+            try {
+                const res = await fetch(`/api/vendors/coupon-requests/${id}/approve`, { method: 'PUT', headers });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) { loadCouponRequests('pending'); loadCoupons(); populateCouponDropdowns(); }
+            } catch (err) { showToast('Error approving request', 'error'); }
+        }
+
+        async function rejectCouponRequest(id) {
+            const reason = prompt('Reason for rejection (sent to the vendor, optional):') || '';
+            try {
+                const res = await fetch(`/api/vendors/coupon-requests/${id}/reject`, { method: 'PUT', headers, body: JSON.stringify({ reason }) });
+                const data = await res.json();
+                showToast(data.message, res.ok ? 'success' : 'error');
+                if (res.ok) loadCouponRequests('pending');
+            } catch (err) { showToast('Error rejecting request', 'error'); }
         }
 
         // ── PACKAGES ──

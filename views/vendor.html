@@ -91,6 +91,35 @@
         .bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; margin-top: 6px; max-width: 140px; }
         .bar > i { display: block; height: 100%; background: #00ff87; border-radius: 99px; }
         .scroll-x { overflow-x: auto; }
+
+        .coupon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .v-select, .v-input {
+            flex: 1; width: 100%; padding: 11px 13px; border-radius: 9px;
+            background: #0a1113; border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none;
+        }
+        .v-select:focus, .v-input:focus { border-color: rgba(0,255,135,0.4); }
+        .v-input { margin-bottom: 10px; }
+        .cp-btn {
+            width: 100%; padding: 12px; border: none; border-radius: 9px; cursor: pointer;
+            background: linear-gradient(135deg, #00ff87, #00c47a); color: #04120c;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1px;
+        }
+        .cp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .cp-hint { font-family: 'Space Mono', monospace; font-size: 9.5px; letter-spacing: 0.5px; color: var(--muted); margin: 10px 0 0; line-height: 1.7; }
+        .req-item { border-top: 1px solid rgba(255,255,255,0.07); padding: 12px 0; }
+        .req-item:first-child { border-top: none; padding-top: 0; }
+        .req-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .req-pkg { font-size: 13px; color: #fff; font-weight: 600; }
+        .req-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+        .code-chip {
+            display: inline-block; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1.5px;
+            background: rgba(255,216,77,0.1); border: 1px solid rgba(255,216,77,0.35); color: #ffd84d;
+            padding: 6px 10px; border-radius: 7px; margin: 6px 6px 0 0; cursor: pointer;
+        }
+        .code-chip:hover { background: rgba(255,216,77,0.2); }
+        .req-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
     </style>
 </head>
 <body>
@@ -134,6 +163,38 @@
         </div>
 
         <div id="memberList" style="display:none;"></div>
+
+        <!-- ── COUPON CODES ── -->
+        <div class="v-eyebrow" style="margin-top:44px;">Your codes</div>
+        <h2 class="v-title" style="font-size:22px;">Coupon Codes</h2>
+        <p class="v-sub">Request fresh codes for a package — approved codes are generated for you and emailed.</p>
+
+        <div class="coupon-grid">
+            <div class="member-card" style="margin-bottom:0;">
+                <div class="member-name" style="margin-bottom:14px;">📮 Request coupon codes</div>
+                <div class="form-row">
+                    <select id="cpPackage" class="v-select">
+                        <option value="">Select package…</option>
+                    </select>
+                    <select id="cpQty" class="v-select" style="max-width:110px;">
+                        <option value="1">1 code</option>
+                        <option value="3" selected>3 codes</option>
+                        <option value="5">5 codes</option>
+                        <option value="10">10 codes</option>
+                        <option value="20">20 codes</option>
+                    </select>
+                </div>
+                <input type="text" id="cpNote" class="v-input" placeholder="Note (optional) — e.g. for my Lagos group" maxlength="300">
+                <button id="cpSubmit" class="cp-btn" onclick="submitCouponRequest()">Send Request</button>
+                <p class="cp-hint">One pending request at a time. The team reviews requests quickly.</p>
+            </div>
+
+            <div class="member-card" style="margin-bottom:0;">
+                <div class="member-name" style="margin-bottom:14px;">🎟 Your requests</div>
+                <div id="reqLoading" class="cp-hint">Loading…</div>
+                <div id="reqList"></div>
+            </div>
+        </div>
     </main>
 
     <script src="/js/main.js"></script>
@@ -147,6 +208,23 @@
 
         function esc(v) {
             return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'info') {
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const icons = { success: '✓', error: '✕', info: 'ℹ' };
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${type}`;
+            toast.innerHTML = `<span class="toast-icon">${icons[type] || icons.info}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 5000);
         }
 
         function logout() {
@@ -235,6 +313,105 @@
                     </div>`;
             }).join('');
         }
+
+        // ── COUPON CODES ──
+        async function loadCouponPackages() {
+            try {
+                const res = await fetch('/api/vendors/packages', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const pkgs = await res.json();
+                const sel = document.getElementById('cpPackage');
+                sel.innerHTML = '<option value="">Select package…</option>' +
+                    pkgs.map(p => `<option value="${p._id}">${esc(p.name)} — ₦${Number(p.price).toLocaleString()}</option>`).join('');
+            } catch (err) { /* dropdown stays empty; request button will explain */ }
+        }
+
+        async function loadMyRequests() {
+            const target = document.getElementById('reqList');
+            try {
+                const res = await fetch('/api/vendors/coupon-requests/mine', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                document.getElementById('reqLoading').style.display = 'none';
+                if (!res.ok) {
+                    target.innerHTML = `<div class="cp-hint">Could not load requests.</div>`;
+                    return;
+                }
+                const requests = await res.json();
+                if (!requests.length) {
+                    target.innerHTML = `<div class="cp-hint">No requests yet — send your first one on the left.</div>`;
+                    return;
+                }
+
+                const badge = (s) => s === 'pending' ? `<span class="chip" style="border-color:rgba(255,216,77,0.35); background:rgba(255,216,77,0.1); color:#ffd84d;">PENDING</span>`
+                    : s === 'approved' ? `<span class="chip">APPROVED</span>`
+                    : `<span class="chip grey">REJECTED</span>`;
+
+                target.innerHTML = requests.map(r => `
+                    <div class="req-item">
+                        <div class="req-head">
+                            <div>
+                                <div class="req-pkg">${esc(r.package)} × ${r.quantity}</div>
+                                <div class="req-meta">Sent ${fmtDate(r.createdAt)}${r.reviewedAt ? ` · Reviewed ${fmtDate(r.reviewedAt)}` : ''}</div>
+                            </div>
+                            ${badge(r.status)}
+                        </div>
+                        ${r.note ? `<div class="req-note">"${esc(r.note)}"</div>` : ''}
+                        ${r.adminNote && r.status === 'rejected' ? `<div class="req-note">Reason: ${esc(r.adminNote)}</div>` : ''}
+                        ${r.codes && r.codes.length ? `
+                            <div style="margin-top:4px;">
+                                ${r.codes.map(c => `<span class="code-chip" title="Click to copy" onclick="copyCode('${esc(c)}')">${esc(c)}</span>`).join('')}
+                                <div class="cp-hint">Click a code to copy it.</div>
+                            </div>` : ''}
+                    </div>`).join('');
+            } catch (err) {
+                document.getElementById('reqLoading').style.display = 'none';
+                target.innerHTML = `<div class="cp-hint">Connection error — refresh to retry.</div>`;
+            }
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`Copied ${code}`, 'success');
+            }).catch(() => {
+                showToast('Could not copy — select and copy manually', 'error');
+            });
+        }
+
+        async function submitCouponRequest() {
+            const packageId = document.getElementById('cpPackage').value;
+            const quantity = parseInt(document.getElementById('cpQty').value, 10);
+            const note = document.getElementById('cpNote').value.trim();
+            const btn = document.getElementById('cpSubmit');
+
+            if (!packageId) { showToast('Please select a package first.', 'error'); return; }
+
+            btn.disabled = true;
+            btn.textContent = 'Sending…';
+            try {
+                const res = await fetch('/api/vendors/coupon-requests', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ packageId, quantity, note })
+                });
+                const data = await res.json();
+                showToast(data.message || (res.ok ? 'Request sent!' : 'Could not send request.'), res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    document.getElementById('cpNote').value = '';
+                    loadMyRequests();
+                }
+            } catch (err) {
+                showToast('Connection error. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Request';
+            }
+        }
+
+        loadCouponPackages();
+        loadMyRequests();
 
         (async function load() {
             try {
