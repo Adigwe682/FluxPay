@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mobile audit harness</title>
+    <style>
+        body { font-family: monospace; background: #111; color: #eee; margin: 0; padding: 12px; }
+        iframe { width: 360px; height: 780px; border: 2px solid #00ff87; background: #fff; display: block; margin-bottom: 8px; }
+        pre { white-space: pre-wrap; background: #1b1b1b; padding: 10px; font-size: 12px; }
+        h3 { margin: 18px 0 6px; color: #00ff87; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h3>FluxPay mobile audit (360x780)</h3>
+    <iframe id="frame"></iframe>
+    <pre id="out">running...</pre>
+    <script>
+    const PAGES = [
+        { path: '/login', token: null },
+        { path: '/register', token: null },
+        { path: '/vendor-register', token: null },
+        { path: '/dashboard', token: 'USER' },
+        { path: '/vendor', token: 'VENDOR' },
+        { path: '/b4550e83e0685c87', token: 'ADMIN' }
+    ];
+
+    const TOKENS = {
+        USER: 'REPLACE_USER',
+        VENDOR: 'REPLACE_VENDOR',
+        ADMIN: 'REPLACE_ADMIN'
+    };
+
+    const results = [];
+    const frame = document.getElementById('frame');
+    const out = document.getElementById('out');
+
+    function measure() {
+        const doc = frame.contentDocument;
+        const win = frame.contentWindow;
+        const W = win.innerWidth;
+        const de = doc.documentElement;
+        const issues = [];
+
+        // Horizontal page overflow
+        const pageScrollW = Math.max(de.scrollWidth, doc.body ? doc.body.scrollWidth : 0);
+        if (pageScrollW > W + 1) {
+            issues.push(`PAGE OVERFLOW: scrollWidth ${pageScrollW} > viewport ${W} (+${pageScrollW - W}px)`);
+        }
+
+        // Elements sticking out past the viewport
+        const all = doc.querySelectorAll('*');
+        const wide = [];
+        for (const el of all) {
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) continue;
+            if (r.right > W + 1 || r.left < -1) {
+                // skip elements inside a scrollable ancestor (they're intentionally scrollable)
+                let p = el.parentElement, inScroller = false;
+                while (p && p !== doc.documentElement) {
+                    const s = win.getComputedStyle(p);
+                    if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) { inScroller = true; break; }
+                    p = p.parentElement;
+                }
+                if (!inScroller) {
+                    wide.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''} right=${Math.round(r.right)} w=${Math.round(r.width)}`);
+                }
+            }
+        }
+        if (wide.length) issues.push(`STICKING OUT (${wide.length}): ` + wide.slice(0, 12).join(' | '));
+
+        // Tiny tap targets (interactive elements)
+        const small = [];
+        for (const el of doc.querySelectorAll('a, button, input[type=submit], input[type=button], .btn, .nav-link, .sidebar-link')) {
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) continue;
+            if (r.height < 32 || r.width < 32) {
+                small.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().trim().split(/\s+/)[0] || ''} ${Math.round(r.width)}x${Math.round(r.height)} "${(el.textContent || el.value || '').trim().slice(0, 20)}"`);
+            }
+        }
+        if (small.length) issues.push(`SMALL TAP TARGETS (${small.length}): ` + small.slice(0, 10).join(' | '));
+
+        // Text inputs smaller than 16px (iOS zooms on focus)
+        const smallFont = [];
+        for (const el of doc.querySelectorAll('input, textarea, select')) {
+            if (el.type === 'hidden') continue;
+            const fs = parseFloat(win.getComputedStyle(el).fontSize);
+            if (fs && fs < 16) smallFont.push(`${el.tagName.toLowerCase()}[name=${el.name || el.type}] ${fs}px`);
+        }
+        if (smallFont.length) issues.push(`INPUT FONT <16px (${smallFont.length}): ` + smallFont.slice(0, 8).join(' | '));
+
+        // Unscrollable wide tables
+        for (const t of doc.querySelectorAll('table')) {
+            const r = t.getBoundingClientRect();
+            if (r.width > W + 1) {
+                let p = t.parentElement, scrollable = false;
+                while (p) {
+                    const s = win.getComputedStyle(p);
+                    if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && p.scrollWidth > p.clientWidth) { scrollable = true; break; }
+                    p = p.parentElement;
+                }
+                if (!scrollable) issues.push(`TABLE NOT SCROLLABLE: width ${Math.round(r.width)} > ${W}`);
+            }
+        }
+
+        return { pageScrollW, viewport: W, issues };
+    }
+
+    async function run() {
+        for (const p of PAGES) {
+            out.textContent = `testing ${p.path} ...`;
+            // set the right token for this page (same origin as the iframe)
+            if (p.token) localStorage.setItem('token', TOKENS[p.token]);
+            else localStorage.removeItem('token');
+
+            await new Promise((resolve, reject) => {
+                const t = setTimeout(() => reject(new Error('load timeout')), 20000);
+                frame.onload = () => { clearTimeout(t); setTimeout(resolve, 2500); };
+                frame.src = location.origin + p.path + (p.path.indexOf('?') >= 0 ? '&' : '?') + 'm=1';
+            }).catch(e => results.push({ path: p.path, error: e.message }));
+
+            let m;
+            try {
+                m = measure();
+                // Admin: walk every section (hidden ones can't be measured otherwise)
+                const idoc = frame.contentDocument;
+                if (idoc && idoc.getElementById('mobileNav')) {
+                    const win = idoc.defaultView;
+                    const sections = [...idoc.querySelectorAll('.section')].map(s => s.id.replace(/^section-/, ''));
+                    const extra = [];
+                    for (const name of sections) {
+                        try {
+                            win.showSection(name);
+                            const sm = measure();
+                            if (sm.issues.length) extra.push({ section: name, issues: sm.issues, pageScrollW: sm.pageScrollW });
+                        } catch (e) { extra.push({ section: name, error: e.message }); }
+                    }
+                    if (extra.length) m.adminSections = extra;
+                }
+            } catch (e) { m = { error: e.message }; }
+            results.push({ path: p.path, ...m });
+            out.textContent = JSON.stringify(results, null, 2);
+        }
+        out.textContent = 'DONE\n' + JSON.stringify(results, null, 2);
+        window.__auditDone = true;
+    }
+
+    run().catch(e => { out.textContent = 'FATAL: ' + e.message + '\n' + JSON.stringify(results, null, 2); window.__auditDone = true; });
+    </script>
+</body>
+</html>

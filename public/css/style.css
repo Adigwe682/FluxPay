@@ -555,4 +555,14 @@ a { color: inherit; }
     .form-panel .card { padding: 26px 20px 24px; border-radius: 18px; }
     .card-head h2 { font-size: 23px; }
     .toast-container { right: 12px; left: 12px; max-width: none; }
+
+    /* iOS zooms the page when a focused input is under 16px */
+    input, select, textarea,
+    .classy-input { font-size: 16px; }
+
+    /* Bigger tap targets */
+    .toggle-pw { padding: 10px 14px; right: 6px; }
+    .forgot-link { padding: 8px 4px; }
+    .auth-footer { line-height: 2; }
+    .auth-footer a { display: inline-block; padding: 8px 6px; }
 }

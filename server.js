@@ -26,7 +26,9 @@ app.use(helmet({
             imgSrc: ["'self'", "data:", "https:"],
             connectSrc: ["'self'"],
             objectSrc: ["'none'"],
-            frameAncestors: ["'none'"],
+            // Test mode allows the local mobile-audit harness to embed pages
+            // in an iframe; production keeps frame-ancestors locked down.
+            frameAncestors: process.env.NODE_ENV === 'test' ? ["'self'"] : ["'none'"],
             baseUri: ["'self'"],
             formAction: ["'self'"]
         }

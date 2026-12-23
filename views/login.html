@@ -27,6 +27,10 @@
             transition: color 0.2s ease;
         }
         .forgot-link:hover { color: var(--green); }
+        /* Bigger tap target on phones */
+        @media (max-width: 480px) {
+            .forgot-link { padding: 10px 6px; font-size: 10.5px; }
+        }
 
         .form-panel .form-group:last-of-type { margin-bottom: 22px; }
     </style>

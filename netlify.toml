@@ -3,7 +3,7 @@
   # Merge server-served views + static assets into a flat publish dir.
   # admin.html is intentionally EXCLUDED — the admin panel only exists on
   # the Render service behind the secret ADMIN_PATH URL.
-  command = "mkdir -p site && cp views/login.html views/register.html views/dashboard.html views/vendor.html views/vendor-register.html site/ && cp -r public/. site/"
+  command = "mkdir -p site && cp views/login.html views/register.html views/dashboard.html views/vendor.html views/vendor-register.html site/ && cp -r public/. site/ && rm -f site/mobile-audit.html"
   publish = "site"
 
 # Vendor pages — served as real files on Netlify (same paths Render serves)
